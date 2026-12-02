@@ -1,6 +1,8 @@
+import 'package:converterpro/data/imperial_units.dart';
 import 'package:converterpro/models/order.dart';
 import 'package:converterpro/models/properties_list.dart';
 import 'package:converterpro/models/settings.dart';
+import 'package:converterpro/utils/fraction.dart';
 import 'package:converterpro/utils/number_format.dart';
 import 'package:converterpro/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,6 +82,45 @@ class ConversionsNotifier
     _lastGroupingSeparator = groupingSeparator;
     _lastThousandsSeparator = thousandsSeparator;
 
+    // Switching the fraction display or its precision rewrites the imperial
+    // units, the one the user typed in too unless its text is not valid.
+    final fractionDisplay =
+        await ref.watch(fractionDisplayProvider.future) ?? false;
+    final fractionPrecision =
+        await ref.watch(fractionPrecisionProvider.future) ?? 128;
+    if (previousState != null &&
+        (fractionDisplay != _lastFractionDisplay ||
+            fractionPrecision != _lastFractionPrecision)) {
+      for (final entry in previousState.entries) {
+        for (final unitData in entry.value) {
+          final stringValue = unitData.unit.stringValue;
+          if (stringValue == null ||
+              !imperialUnits.contains(unitData.unit.name) ||
+              (unitData == _selectedUnit &&
+                  parseInput(unitData, unitData.tec.text) == null)) {
+            continue;
+          }
+          final text = _displayText(
+            unitData,
+            unitData.unit.value,
+            formatNumber(
+              stringValue,
+              decimalSeparator: decimalSeparator,
+              groupingSeparator: thousandsSeparator ? groupingSeparator : null,
+            ),
+            fractionDisplay: fractionDisplay,
+            precision: fractionPrecision,
+          );
+          unitData.tec.value = TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
+          );
+        }
+      }
+    }
+    _lastFractionDisplay = fractionDisplay;
+    _lastFractionPrecision = fractionPrecision;
+
     return conversionsOrder.map((propertyx, orderedUnits) {
       final previousList = previousState?[propertyx];
       final previousMap = {
@@ -139,6 +180,26 @@ class ConversionsNotifier
   String _lastSeparator = '.'; //separator used the last time build() was run
   String _lastGroupingSeparator = ',';
   bool _lastThousandsSeparator = true;
+  bool _lastFractionDisplay = false;
+  int _lastFractionPrecision = 128;
+
+  /// [decimalText], or [value] as a fraction when [unitData] is an imperial
+  /// unit and the fraction display is on. A value the fraction cannot show
+  /// (for example one that would round to 0) keeps [decimalText].
+  String _displayText(
+    UnitData unitData,
+    double? value,
+    String decimalText, {
+    required bool fractionDisplay,
+    required int precision,
+  }) {
+    if (!fractionDisplay ||
+        value == null ||
+        !imperialUnits.contains(unitData.unit.name)) {
+      return decimalText;
+    }
+    return formatFraction(value, precision) ?? decimalText;
+  }
 
   /// The list of values that has been just cleared out
   List<dynamic>? _savedUnitDataList;
@@ -158,6 +219,8 @@ class ConversionsNotifier
     final groupingSeparator = ref.read(groupingSeparatorProvider);
     final thousandsSeparator =
         ref.read(thousandsSeparatorProvider).value ?? true;
+    final fractionDisplay = ref.read(fractionDisplayProvider).value ?? false;
+    final fractionPrecision = ref.read(fractionPrecisionProvider).value ?? 128;
     for (UnitData currentUnitData in currentUnitDataList) {
       final currentProperty = propertiesMap[property]!;
       currentUnitData.unit = currentProperty.getUnit(currentUnitData.unit.name);
@@ -172,10 +235,18 @@ class ConversionsNotifier
           } else if (property == PROPERTYX.numeralSystems) {
             text = stringValue;
           } else {
-            text = formatNumber(
-              stringValue,
-              decimalSeparator: decimalSeparator,
-              groupingSeparator: thousandsSeparator ? groupingSeparator : null,
+            text = _displayText(
+              currentUnitData,
+              currentUnitData.unit.value,
+              formatNumber(
+                stringValue,
+                decimalSeparator: decimalSeparator,
+                groupingSeparator: thousandsSeparator
+                    ? groupingSeparator
+                    : null,
+              ),
+              fractionDisplay: fractionDisplay,
+              precision: fractionPrecision,
             );
           }
           currentUnitData.tec.value = TextEditingValue(
@@ -194,6 +265,59 @@ class ConversionsNotifier
     propertiesMap[property]!.convert(unitData.unit.name, value);
     _selectedUnit = unitData;
     await _refreshCurrentUnitDataList(property);
+  }
+
+  /// The value typed in a field that is not a numeral system: a decimal, or
+  /// a fraction such as `3/4`, `7/4` or `1 3/4`. A result shown with arrows
+  /// (`5/16↑`, `1/2↓ or 9/16↑`) reads as its first fraction. Null when the
+  /// text is not valid for [unitData].
+  double? parseInput(UnitData unitData, String input) {
+    final text = stripFractionDecorations(input);
+    if (isFractionText(text)) {
+      final value = parseFraction(text);
+      if (value == null) return null;
+      if (value < 0 && unitData.validator != VALIDATOR.rational) return null;
+      return value;
+    }
+    final thousandsSeparator =
+        ref.read(thousandsSeparatorProvider).value ?? true;
+    final normalized = stripGroupingSeparator(
+      text,
+      thousandsSeparator ? ref.read(groupingSeparatorProvider) : null,
+    ).replaceAll(ref.read(decimalSeparatorProvider), '.');
+    return unitData.getValidator().hasMatch(normalized)
+        ? double.parse(normalized)
+        : null;
+  }
+
+  /// Rewrites what the user typed in [unitData] the way a result in that unit
+  /// is shown: `1 3/4` becomes `1.75` with the fraction display off, and in an
+  /// imperial unit `1.75` becomes `1 3/4` with it on. Called when the user
+  /// leaves the field or presses Enter, and only when its text is valid.
+  void reformatInput(UnitData unitData) {
+    if (unitData.property == PROPERTYX.numeralSystems) return;
+    final stringValue = unitData.unit.stringValue;
+    if (unitData.tec.text.isEmpty || stringValue == null) return;
+    final thousandsSeparator =
+        ref.read(thousandsSeparatorProvider).value ?? true;
+    final text = _displayText(
+      unitData,
+      unitData.unit.value,
+      formatNumber(
+        stringValue,
+        decimalSeparator: ref.read(decimalSeparatorProvider),
+        groupingSeparator: thousandsSeparator
+            ? ref.read(groupingSeparatorProvider)
+            : null,
+      ),
+      fractionDisplay: ref.read(fractionDisplayProvider).value ?? false,
+      precision: ref.read(fractionPrecisionProvider).value ?? 128,
+    );
+    if (text == unitData.tec.text) return;
+    unitData.tec.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
   }
 
   /// Returns a UnitDataList at a certain page with the current ordering
@@ -228,14 +352,24 @@ class ConversionsNotifier
         final groupingSeparator = ref.read(groupingSeparatorProvider);
         final thousandsSeparator =
             ref.read(thousandsSeparatorProvider).value ?? true;
+        final fractionDisplay =
+            ref.read(fractionDisplayProvider).value ?? false;
+        final fractionPrecision =
+            ref.read(fractionPrecisionProvider).value ?? 128;
         for (int i = 0; i < listToUndo.length; i++) {
-          final text = formatNumber(
-            swapDecimalSeparator(
-              _savedUnitDataList![i].toString(),
-              decimalSeparator,
+          final text = _displayText(
+            listToUndo[i],
+            _savedUnitDataList![i] as double?,
+            formatNumber(
+              swapDecimalSeparator(
+                _savedUnitDataList![i].toString(),
+                decimalSeparator,
+              ),
+              decimalSeparator: decimalSeparator,
+              groupingSeparator: thousandsSeparator ? groupingSeparator : null,
             ),
-            decimalSeparator: decimalSeparator,
-            groupingSeparator: thousandsSeparator ? groupingSeparator : null,
+            fractionDisplay: fractionDisplay,
+            precision: fractionPrecision,
           );
           listToUndo[i]
             ..unit.value = _savedUnitDataList![i]
