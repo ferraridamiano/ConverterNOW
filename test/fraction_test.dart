@@ -1,3 +1,4 @@
+import 'package:converterpro/models/conversions.dart';
 import 'package:converterpro/utils/fraction.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,6 +78,54 @@ void main() {
       expect(formatFraction(double.nan, 16), isNull);
       expect(formatFraction(double.infinity, 16), isNull);
       expect(formatFraction(1e20, 128), isNull);
+    });
+  });
+
+  group('review fixes (PR #456)', () {
+    test('numbers too large for an int are invalid, not a crash', () {
+      expect(parseFraction('1/9223372036854775808'), isNull);
+      expect(parseFraction('9223372036854775808/2'), isNull);
+      expect(parseFraction('9223372036854775808 1/2'), isNull);
+    });
+
+    test('grouped mixed numbers', () {
+      expect(parseFraction('1,234 1/2', groupingSeparator: ','), 1234.5);
+      expect(parseFraction('1234 1/2', groupingSeparator: ','), 1234.5);
+      expect(parseFraction('1.234 1/2', groupingSeparator: '.'), 1234.5);
+      expect(parseFraction('1 234 1/2', groupingSeparator: ' '), 1234.5);
+      expect(parseFraction('1 3/4', groupingSeparator: ' '), 1.75);
+      expect(parseFraction('1,23 1/2', groupingSeparator: ','), isNull);
+    });
+
+    test('a tiny value that is not zero falls back to the decimal', () {
+      expect(formatFraction(1e-12, 128), isNull);
+      expect(formatFraction(-1e-12, 128), isNull);
+      expect(formatFraction(0, 128), '0');
+    });
+
+    test('the tolerance never covers a real part of a step', () {
+      expect(formatFraction(10000000.005859375, 128), '10000000 1/128↑');
+    });
+
+    test('decimal text follows the current locale', () {
+      // A unit made under English keeps '1.75'; after a switch to Italian
+      // the field must show '1,75', never '1.75' (175 in Italian).
+      expect(
+        ConversionsNotifier.decimalText(
+          '1.75',
+          decimalSeparator: ',',
+          groupingSeparator: '.',
+        ),
+        '1,75',
+      );
+      expect(
+        ConversionsNotifier.decimalText(
+          '1234,5',
+          decimalSeparator: '.',
+          groupingSeparator: ',',
+        ),
+        '1,234.5',
+      );
     });
   });
 }

@@ -56,7 +56,8 @@ class ConversionsNotifier
         }
         for (final unitData in entry.value) {
           final String text = unitData.tec.value.text;
-          if (text.isNotEmpty) {
+          // A fraction (`1 3/4`, `5/16↑`) has no decimal separator to swap.
+          if (text.isNotEmpty && !isFractionText(text)) {
             // First normalize the old text, then apply the new separators.
             final raw = normalizeNumber(
               text,
@@ -103,7 +104,7 @@ class ConversionsNotifier
           final text = _displayText(
             unitData,
             unitData.unit.value,
-            formatNumber(
+            decimalText(
               stringValue,
               decimalSeparator: decimalSeparator,
               groupingSeparator: thousandsSeparator ? groupingSeparator : null,
@@ -182,6 +183,21 @@ class ConversionsNotifier
   bool _lastThousandsSeparator = true;
   bool _lastFractionDisplay = false;
   int _lastFractionPrecision = 128;
+
+  /// [stringValue] written with the current separators. A unit's
+  /// stringValue keeps the decimal separator of the locale the unit was made
+  /// under, which may not be the current one after a language change. It has
+  /// no grouping, so either `.` or `,` in it is the decimal separator.
+  @visibleForTesting
+  static String decimalText(
+    String stringValue, {
+    required String decimalSeparator,
+    String? groupingSeparator,
+  }) => formatCanonicalNumber(
+    stringValue.replaceAll(',', '.'),
+    decimalSeparator: decimalSeparator,
+    groupingSeparator: groupingSeparator,
+  );
 
   /// [decimalText], or [value] as a fraction when [unitData] is an imperial
   /// unit and the fraction display is on. A value the fraction cannot show
@@ -273,17 +289,20 @@ class ConversionsNotifier
   /// text is not valid for [unitData].
   double? parseInput(UnitData unitData, String input) {
     final text = stripFractionDecorations(input);
+    final thousandsSeparator =
+        ref.read(thousandsSeparatorProvider).value ?? true;
+    final groupingSeparator = thousandsSeparator
+        ? ref.read(groupingSeparatorProvider)
+        : null;
     if (isFractionText(text)) {
-      final value = parseFraction(text);
+      final value = parseFraction(text, groupingSeparator: groupingSeparator);
       if (value == null) return null;
       if (value < 0 && unitData.validator != VALIDATOR.rational) return null;
       return value;
     }
-    final thousandsSeparator =
-        ref.read(thousandsSeparatorProvider).value ?? true;
     final normalized = stripGroupingSeparator(
       text,
-      thousandsSeparator ? ref.read(groupingSeparatorProvider) : null,
+      groupingSeparator,
     ).replaceAll(ref.read(decimalSeparatorProvider), '.');
     return unitData.getValidator().hasMatch(normalized)
         ? double.parse(normalized)
@@ -303,7 +322,7 @@ class ConversionsNotifier
     final text = _displayText(
       unitData,
       unitData.unit.value,
-      formatNumber(
+      decimalText(
         stringValue,
         decimalSeparator: ref.read(decimalSeparatorProvider),
         groupingSeparator: thousandsSeparator

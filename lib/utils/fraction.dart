@@ -6,6 +6,8 @@
 /// telling which way the shown value is off from the real one.
 library;
 
+import 'package:converterpro/utils/number_format.dart';
+
 /// The precisions offered in the settings, as denominators.
 const List<int> fractionPrecisions = [2, 4, 8, 16, 32, 64, 128];
 
@@ -15,22 +17,33 @@ const String fractionOverArrow = '↑';
 /// Arrow shown after a fraction that is smaller than the real value.
 const String fractionUnderArrow = '↓';
 
-final RegExp _fractionPattern = RegExp(
-  r'^([+-]?)\s*(?:(\d+)\s+)?(\d+)\s*/\s*(\d+)$',
-);
+/// A fraction or mixed number. Each number is digits, optionally grouped in
+/// threes by [groupingSeparator] (`1,234 1/2`).
+RegExp _fractionPattern(String? groupingSeparator) {
+  final n = groupingSeparator == null || groupingSeparator.isEmpty
+      ? r'\d+'
+      : '\\d+(?:${RegExp.escape(groupingSeparator)}\\d{3})*';
+  return RegExp('^([+-]?)\\s*(?:($n)\\s+)?($n)\\s*/\\s*($n)\$');
+}
 
 /// Whether [text] looks like a fraction (it contains a `/`).
 bool isFractionText(String text) => text.contains('/');
 
 /// Parses a fraction or mixed number such as `3/4`, `7/4`, `1 3/4` or
-/// `-1 3/4`. Returns null when [text] is not one, or the denominator is 0.
-double? parseFraction(String text) {
-  final match = _fractionPattern.firstMatch(text.trim());
+/// `-1 3/4`, whose numbers may be grouped by [groupingSeparator]
+/// (`1,234 1/2`). Returns null when [text] is not one, the denominator is 0,
+/// or a number is too large for an `int`.
+double? parseFraction(String text, {String? groupingSeparator}) {
+  final match = _fractionPattern(groupingSeparator).firstMatch(text.trim());
   if (match == null) return null;
-  final denominator = int.parse(match.group(4)!);
+  int? number(String? digits) => digits == null
+      ? 0
+      : int.tryParse(stripGroupingSeparator(digits, groupingSeparator));
+  final whole = number(match.group(2));
+  final numerator = number(match.group(3));
+  final denominator = number(match.group(4));
+  if (whole == null || numerator == null || denominator == null) return null;
   if (denominator == 0) return null;
-  final whole = match.group(2) == null ? 0 : int.parse(match.group(2)!);
-  final numerator = int.parse(match.group(3)!);
   final value = whole + numerator / denominator;
   return match.group(1) == '-' ? -value : value;
 }
@@ -72,6 +85,10 @@ class FractionApprox {
 /// floating point noise from a conversion does not add an arrow.
 const double _tolerance = 1e-9;
 
+/// The most of a step the tolerance may cover, so that for a large value it
+/// never swallows a real fraction of a step.
+const double _maxTolerance = 1e-3;
+
 /// The multiple of `1/precision` nearest to [value].
 ///
 /// Returns one entry, or two (lower first) when [value] is exactly halfway
@@ -83,7 +100,10 @@ List<FractionApprox> nearestFractions(double value, int precision) {
   final steps = value.abs() * precision;
   if (steps > 1e15) return const [];
 
-  final tolerance = _tolerance * (steps < 1 ? 1 : steps);
+  final tolerance = (_tolerance * (steps < 1 ? 1 : steps)).clamp(
+    0.0,
+    _maxTolerance,
+  );
   final lower = steps.floorToDouble();
   final remainder = steps - lower;
 
@@ -108,7 +128,12 @@ List<FractionApprox> nearestFractions(double value, int precision) {
     );
   }
 
-  if (remainder <= tolerance) return [make(lower.toInt(), 0)];
+  if (remainder <= tolerance) {
+    // A value that is not zero but rounds to 0 is not exact: mark it as
+    // rounded down, so formatNearest falls back to the decimal.
+    final direction = lower == 0 && value != 0 ? -1 : 0;
+    return [make(lower.toInt(), direction)];
+  }
   if (1 - remainder <= tolerance) return [make(lower.toInt() + 1, 0)];
   if ((remainder - 0.5).abs() <= tolerance) {
     final below = make(lower.toInt(), -1);
