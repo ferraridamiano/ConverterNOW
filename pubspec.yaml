@@ -17,6 +17,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # used instead of http on android (see issue 447)
+  cronet_http: ^1.10.2
   # Various collection utilities
   collection: ^1.19.1
   # App dynamic color theme

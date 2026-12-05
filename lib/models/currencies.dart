@@ -4,8 +4,8 @@ import 'package:converterpro/models/settings.dart';
 import 'package:converterpro/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'http_client.dart' if (dart.library.io) 'http_client_io.dart';
 
 class Currencies {
   static const defaultExchangeRates = generated.defaultExchangeRates;
@@ -99,53 +99,58 @@ class CurrenciesNotifier extends AsyncNotifier<Currencies> {
     final stringRequest = Currencies.defaultExchangeRates.keys
         .where((e) => e != 'EUR')
         .join('+');
+    final httpClient = createHttpClient();
     Object? error;
-    for (var attempt = 0; attempt < 2; attempt++) {
-      if (attempt > 0) {
-        await Future<void>.delayed(const Duration(seconds: 1));
-      }
-      try {
-        final response = await http
-            .get(
-              Uri.https(
-                'data-api.ecb.europa.eu',
-                'service/data/EXR/D.$stringRequest.EUR.SP00.A',
-                {
-                  'lastNObservations': '1',
-                  'detail': 'dataonly',
-                  'format': 'csvdata',
-                },
-              ),
-            )
-            .timeout(const Duration(seconds: 10));
-
-        // if successful
-        if (response.statusCode == 200) {
-          var lastUpdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
-          Map<String, double> exchangeRates = {'EUR': 1};
-          final rows = const LineSplitter().convert(response.body);
-          final tableHeader = rows[0].split(',');
-          final valueIndex = tableHeader.indexOf('OBS_VALUE');
-          final currencyIndex = tableHeader.indexOf('CURRENCY');
-          rows.removeAt(0);
-          for (var row in rows) {
-            final elements = row.split(',');
-            final currency = elements[currencyIndex];
-            final value = double.parse(elements[valueIndex]);
-            exchangeRates[currency] = value;
-          }
-          pref.setString('currenciesRates', jsonEncode(exchangeRates));
-          pref.setString('lastUpdateCurrencies', lastUpdate);
-          return Currencies(
-            exchangeRates: exchangeRates,
-            lastUpdate: lastUpdate,
-          );
+    try {
+      for (var attempt = 0; attempt < 2; attempt++) {
+        if (attempt > 0) {
+          await Future<void>.delayed(const Duration(seconds: 1));
         }
-        throw Exception('HTTP status ${response.statusCode}');
-      } catch (e) {
-        dPrint(e.toString);
-        error = e;
+        try {
+          final response = await httpClient
+              .get(
+                Uri.https(
+                  'data-api.ecb.europa.eu',
+                  'service/data/EXR/D.$stringRequest.EUR.SP00.A',
+                  {
+                    'lastNObservations': '1',
+                    'detail': 'dataonly',
+                    'format': 'csvdata',
+                  },
+                ),
+              )
+              .timeout(const Duration(seconds: 10));
+
+          // if successful
+          if (response.statusCode == 200) {
+            var lastUpdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
+            Map<String, double> exchangeRates = {'EUR': 1};
+            final rows = const LineSplitter().convert(response.body);
+            final tableHeader = rows[0].split(',');
+            final valueIndex = tableHeader.indexOf('OBS_VALUE');
+            final currencyIndex = tableHeader.indexOf('CURRENCY');
+            rows.removeAt(0);
+            for (var row in rows) {
+              final elements = row.split(',');
+              final currency = elements[currencyIndex];
+              final value = double.parse(elements[valueIndex]);
+              exchangeRates[currency] = value;
+            }
+            pref.setString('currenciesRates', jsonEncode(exchangeRates));
+            pref.setString('lastUpdateCurrencies', lastUpdate);
+            return Currencies(
+              exchangeRates: exchangeRates,
+              lastUpdate: lastUpdate,
+            );
+          }
+          throw Exception('HTTP status ${response.statusCode}');
+        } catch (e) {
+          dPrint(e.toString);
+          error = e;
+        }
       }
+    } finally {
+      httpClient.close();
     }
     return _readSavedCurrencies().copyWith(downloadError: error);
   }
