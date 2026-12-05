@@ -15,6 +15,9 @@ class UnitWidget extends StatefulWidget {
   final String? unitSymbol;
   final bool symbolContainsIcon;
   final void Function(String) onChanged;
+
+  /// Called when the user leaves the field or presses Enter.
+  final VoidCallback? onEditingDone;
   final Widget? dragHandle;
   final FocusNode? focusNode;
   final List<TextInputFormatter>? inputFormatters;
@@ -36,6 +39,7 @@ class UnitWidget extends StatefulWidget {
     this.unitSymbol,
     required this.symbolContainsIcon,
     required this.onChanged,
+    this.onEditingDone,
     this.dragHandle,
     this.focusNode,
     this.inputFormatters,
@@ -69,6 +73,7 @@ class _UnitWidgetState extends State<UnitWidget> {
   }
 
   void _onFocusChange() {
+    if (!_focusNode.hasFocus) widget.onEditingDone?.call();
     if (mounted) setState(() {});
   }
 
@@ -182,6 +187,7 @@ class _UnitWidgetState extends State<UnitWidget> {
                 widget.onChanged(text);
                 setState(() {});
               },
+              onFieldSubmitted: (_) => widget.onEditingDone?.call(),
             ),
           ),
           if (widget.isEditing) ...[

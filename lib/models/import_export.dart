@@ -19,6 +19,8 @@ class ImportExportNotifier extends Notifier<void> {
     significantFiguresProvider,
     removeTrailingZerosProvider,
     thousandsSeparatorProvider,
+    fractionDisplayProvider,
+    fractionPrecisionProvider,
     isPureDarkProvider,
     propertySelectionOnStartupProvider,
     revokeInternetProvider,

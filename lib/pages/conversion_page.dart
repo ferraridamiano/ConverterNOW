@@ -157,6 +157,10 @@ class _ConversionPageState extends ConsumerState<ConversionPage> {
       );
     }
 
+    double? parseInput(UnitData unitData, String input) => ref
+        .read(ConversionsNotifier.provider.notifier)
+        .parseInput(unitData, input);
+
     UnitWidget unitWidgetBuilder(
       UnitData unitData, {
       Widget? dragHandle,
@@ -209,42 +213,41 @@ class _ConversionPageState extends ConsumerState<ConversionPage> {
       ),
       validator: (String? input) {
         if (input != null && input != '') {
-          final normalizedInput = unitData.property == PROPERTYX.numeralSystems
-              ? input.replaceAll(' ', '')
-              : stripGroupingSeparator(
-                  input,
-                  thousandsSeparator ? groupingSeparator : null,
-                ).replaceAll(decimalSeparator, '.');
-          if (!unitData.getValidator().hasMatch(normalizedInput)) {
+          final bool valid = unitData.property == PROPERTYX.numeralSystems
+              ? unitData.getValidator().hasMatch(input.replaceAll(' ', ''))
+              : parseInput(unitData, input) != null;
+          if (!valid) {
             return l10n.invalidCharacters;
           }
         }
         return null;
       },
       onChanged: (String txt) {
-        final normalizedTxt = unitData.property == PROPERTYX.numeralSystems
-            ? txt.replaceAll(' ', '')
-            : stripGroupingSeparator(
-                txt,
-                thousandsSeparator ? groupingSeparator : null,
-              ).replaceAll(decimalSeparator, '.');
-        if (normalizedTxt == '' ||
-            unitData.getValidator().hasMatch(normalizedTxt)) {
-          var conversions = ref.read(ConversionsNotifier.provider.notifier);
-          //just numeral system uses a string for conversion
-          if (unitData.property == PROPERTYX.numeralSystems) {
+        var conversions = ref.read(ConversionsNotifier.provider.notifier);
+        //just numeral system uses a string for conversion
+        if (unitData.property == PROPERTYX.numeralSystems) {
+          final normalizedTxt = txt.replaceAll(' ', '');
+          if (normalizedTxt == '' ||
+              unitData.getValidator().hasMatch(normalizedTxt)) {
             conversions.convert(
               unitData,
               normalizedTxt == "" ? null : normalizedTxt,
               property,
             );
-          } else {
-            conversions.convert(
-              unitData,
-              normalizedTxt == "" ? null : double.parse(normalizedTxt),
-              property,
-            );
           }
+        } else if (txt == '') {
+          conversions.convert(unitData, null, property);
+        } else {
+          final value = parseInput(unitData, txt);
+          if (value != null) conversions.convert(unitData, value, property);
+        }
+      },
+      onEditingDone: () {
+        if (unitData.property != PROPERTYX.numeralSystems &&
+            parseInput(unitData, unitData.tec.text) != null) {
+          ref
+              .read(ConversionsNotifier.provider.notifier)
+              .reformatInput(unitData);
         }
       },
     );

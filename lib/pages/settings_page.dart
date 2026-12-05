@@ -6,6 +6,7 @@ import 'package:converterpro/models/settings.dart';
 import 'package:converterpro/utils/palette.dart';
 import 'package:converterpro/utils/utils.dart';
 import 'package:converterpro/utils/utils_widgets.dart';
+import 'package:converterpro/utils/fraction.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -337,6 +338,34 @@ class SettingsPage extends ConsumerWidget {
                         ref
                             .read(significantFiguresProvider.notifier)
                             .set(int.parse(string));
+                      }
+                    },
+                  ),
+                  SwitchListTile(
+                    key: const ValueKey('fractionDisplay'),
+                    secondary: Icon(Icons.straighten, color: iconColor),
+                    title: Text(l10n.fractionDisplay),
+                    subtitle: Text(l10n.fractionDisplaySubtitle),
+                    value: ref.watch(fractionDisplayProvider).value ?? false,
+                    onChanged: (bool val) {
+                      ref.read(fractionDisplayProvider.notifier).set(val);
+                    },
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: borderRadius,
+                    ),
+                  ),
+                  DropdownListTile(
+                    key: const ValueKey('fractionPrecision'),
+                    leading: Icon(Icons.tune, color: iconColor),
+                    title: l10n.fractionPrecision,
+                    items: fractionPrecisions.map((e) => '1/$e').toList(),
+                    value:
+                        '1/${ref.watch(fractionPrecisionProvider).value ?? 128}',
+                    onChanged: (String? string) {
+                      if (string != null) {
+                        ref
+                            .read(fractionPrecisionProvider.notifier)
+                            .set(int.parse(string.substring(2)));
                       }
                     },
                   ),
