@@ -169,15 +169,24 @@ String? formatNearest(List<FractionApprox> fractions) {
       .join(' or ');
 }
 
-/// Removes the arrows and the second half of `1/2↓ or 9/16↑`, so that a field
-/// showing a result can be edited as a plain fraction.
+/// One fraction as [FractionApprox.toString] writes it: `2`, `3/4`, `-1 3/4`.
+const String _renderedFraction = r'-?(?:\d+ \d+/\d+|\d+/\d+|\d+)';
+
+/// A whole result as [formatNearest] writes it: one fraction with an optional
+/// arrow, or the halfway pair `1/2↓ or 9/16↑`.
+final RegExp _renderedResult = RegExp(
+  '^($_renderedFraction)(?:[$fractionOverArrow$fractionUnderArrow]'
+  '|$fractionUnderArrow or $_renderedFraction$fractionOverArrow)?\$',
+);
+
+/// When [text] is exactly a result written by [formatNearest] (`5/16↑`,
+/// `1/2↓ or 9/16↑`), its first fraction without the arrow, so that a field
+/// showing a result can be edited as a plain fraction. Any other text is
+/// returned unchanged, so an arrow or ` or ` typed by hand stays in it and the
+/// text fails to parse.
 String stripFractionDecorations(String text) {
-  final orIndex = text.indexOf(' or ');
-  final first = orIndex == -1 ? text : text.substring(0, orIndex);
-  return first
-      .replaceAll(fractionOverArrow, '')
-      .replaceAll(fractionUnderArrow, '')
-      .trim();
+  final match = _renderedResult.firstMatch(text.trim());
+  return match == null ? text : match.group(1)!;
 }
 
 /// [value] as the nearest multiple of `1/precision`, formatted by

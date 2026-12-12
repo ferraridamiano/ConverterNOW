@@ -304,8 +304,10 @@ class ConversionsNotifier
       text,
       groupingSeparator,
     ).replaceAll(ref.read(decimalSeparatorProvider), '.');
+    // The validator admits both `.` and `,` as the decimal point, so text
+    // with the other one can pass it and still not be a number.
     return unitData.getValidator().hasMatch(normalized)
-        ? double.parse(normalized)
+        ? double.tryParse(normalized)
         : null;
   }
 

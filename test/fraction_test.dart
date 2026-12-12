@@ -1,4 +1,11 @@
 import 'package:converterpro/models/conversions.dart';
+import 'package:converterpro/models/settings.dart';
+import 'package:converterpro/utils/utils.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:units_converter/units_converter.dart';
 import 'package:converterpro/utils/fraction.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -71,7 +78,14 @@ void main() {
     test('stripFractionDecorations', () {
       expect(stripFractionDecorations('5/16↑'), '5/16');
       expect(stripFractionDecorations('1/2↓ or 9/16↑'), '1/2');
+      expect(stripFractionDecorations('-1 1/2↓ or -1 3/4↑'), '-1 1/2');
+      expect(stripFractionDecorations('2↑'), '2');
       expect(stripFractionDecorations('1 3/4'), '1 3/4');
+      // Only a whole rendered result is stripped; anything else is kept.
+      expect(stripFractionDecorations('1/2 or junk'), '1/2 or junk');
+      expect(stripFractionDecorations('1/2↓ or 9/16↑x'), '1/2↓ or 9/16↑x');
+      expect(stripFractionDecorations('1↑/2'), '1↑/2');
+      expect(stripFractionDecorations('1.5↑'), '1.5↑');
     });
 
     test('values it cannot count fall back to null', () {
@@ -126,6 +140,53 @@ void main() {
         ),
         '1,234.5',
       );
+    });
+  });
+
+  group('second review (PR #456): parseInput', () {
+    late ProviderContainer container;
+    late ConversionsNotifier notifier;
+    final inches = UnitData(
+      Length().getUnit(LENGTH.inches),
+      tec: TextEditingController(),
+      validator: VALIDATOR.rational,
+    );
+
+    setUp(() {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      container = ProviderContainer(
+        overrides: [
+          decimalSeparatorProvider.overrideWithValue('.'),
+          groupingSeparatorProvider.overrideWithValue(','),
+        ],
+      );
+      notifier = container.read(ConversionsNotifier.provider.notifier);
+    });
+
+    tearDown(() => container.dispose());
+
+    test('rendered results still parse', () {
+      expect(notifier.parseInput(inches, '5/16↑'), 5 / 16);
+      expect(notifier.parseInput(inches, '1/2↓ or 9/16↑'), 0.5);
+      expect(notifier.parseInput(inches, '1 3/4'), 1.75);
+      expect(notifier.parseInput(inches, '1,234.5'), 1234.5);
+    });
+
+    test('hand-typed arrows and trailing text are invalid', () {
+      expect(notifier.parseInput(inches, '1/2 or junk'), isNull);
+      expect(notifier.parseInput(inches, '1/2↓ or 9/16↑x'), isNull);
+      expect(notifier.parseInput(inches, '1↑/2'), isNull);
+      expect(notifier.parseInput(inches, '1.5↑'), isNull);
+      expect(notifier.parseInput(inches, '3↑4'), isNull);
+    });
+
+    test('the other decimal point is invalid, not a crash', () async {
+      // Let the setting load first, or the load overwrites the value set.
+      await container.read(thousandsSeparatorProvider.future);
+      container.read(thousandsSeparatorProvider.notifier).set(false);
+      expect(notifier.parseInput(inches, '1,5'), isNull);
+      expect(notifier.parseInput(inches, '1.5'), 1.5);
     });
   });
 }
