@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:converterpro/app_router.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -100,6 +101,49 @@ class MyApp extends ConsumerWidget {
                 ...GlobalMaterialLocalizations.delegates,
               ],
               locale: appLocale,
+              builder: (context, child) {
+                if (!kIsWeb && Platform.isLinux && Platform.isWindows) {
+                  return child ?? const SizedBox();
+                }
+                final scale = (ref.watch(uiScaleProvider).value ?? 100) / 100;
+                final mq = MediaQuery.of(context);
+                // Lay out the app as if the window were smaller, then scale it
+                // back up to fill the real window. This zooms the whole UI
+                // (text, icons, spacing, dialogs) and lets the responsive
+                // breakpoints react as if the screen were smaller.
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final virtualSize = constraints.biggest / scale;
+                    return MediaQuery(
+                      data: mq.copyWith(
+                        size: virtualSize,
+                        padding: mq.padding / scale,
+                        viewInsets: mq.viewInsets / scale,
+                        viewPadding: mq.viewPadding / scale,
+                      ),
+                      // OverflowBox relaxes the tight window constraints so the
+                      // child can be laid out at the virtual size; Transform
+                      // then scales it back to fill the window exactly.
+                      child: OverflowBox(
+                        alignment: Alignment.topLeft,
+                        minWidth: virtualSize.width,
+                        maxWidth: virtualSize.width,
+                        minHeight: virtualSize.height,
+                        maxHeight: virtualSize.height,
+                        child: Transform.scale(
+                          scale: scale,
+                          alignment: Alignment.topLeft,
+                          child: SizedBox(
+                            width: virtualSize.width,
+                            height: virtualSize.height,
+                            child: child ?? const SizedBox(),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
             );
           },
         );

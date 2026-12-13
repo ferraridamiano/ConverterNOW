@@ -62,6 +62,10 @@
   "useDeviceColor": "Używaj kolorów urządzenia",
   "pickColor": "Wybierz kolor",
   "themeColor": "Kolor motywu",
+  "uiScale": "UI scale",
+  "@uiScale": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
   "appearance": "Wygląd",
   "conversions": "Konwersje",
   "findOutMore": "Więcej informacji",

@@ -20,6 +20,7 @@ class ImportExportNotifier extends Notifier<void> {
     removeTrailingZerosProvider,
     thousandsSeparatorProvider,
     isPureDarkProvider,
+    uiScaleProvider,
     propertySelectionOnStartupProvider,
     revokeInternetProvider,
     useDeviceColorProvider,

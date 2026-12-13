@@ -101,6 +101,10 @@
     "description": "Not yet translated. Once done, remove this comment"
   },
   "themeColor": "Theme color",
+  "uiScale": "UI scale",
+  "@uiScale": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
   "@themeColor": {
     "description": "Not yet translated. Once done, remove this comment"
   },

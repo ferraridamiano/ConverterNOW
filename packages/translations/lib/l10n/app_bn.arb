@@ -74,6 +74,10 @@
   "useDeviceColor": "ডিভাইসের রঙ ব্যবহার করুন",
   "pickColor": "একটি রঙ নির্বাচন করুন",
   "themeColor": "থিম কালার",
+  "uiScale": "UI scale",
+  "@uiScale": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
   "appearance": "চেহারা",
   "conversions": "কনভার্শন",
   "findOutMore": "আরও জানুন",

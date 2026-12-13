@@ -74,6 +74,10 @@
   "useDeviceColor": "Χρήση χρώματος συσκευής",
   "pickColor": "Διάλεξε ένα χρώμα",
   "themeColor": "Χρώμα θέματος",
+  "uiScale": "UI scale",
+  "@uiScale": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
   "appearance": "Εμφάνιση",
   "conversions": "Μετατροπές",
   "findOutMore": "Μάθε περισσότερα",

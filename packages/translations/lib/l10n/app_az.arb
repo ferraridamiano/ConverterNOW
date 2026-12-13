@@ -62,6 +62,10 @@
   "useDeviceColor": "Cihaz rəngindən istifadə et",
   "pickColor": "Rəng seç",
   "themeColor": "Tema rəngi",
+  "uiScale": "UI scale",
+  "@uiScale": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
   "appearance": "Görünüş",
   "conversions": "Çevirmələr",
   "findOutMore": "Ətraflı öyrən",

@@ -68,6 +68,10 @@
   "useDeviceColor": "使用系統設定的強調色",
   "pickColor": "選擇顏色",
   "themeColor": "主題色",
+  "uiScale": "UI scale",
+  "@uiScale": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
   "appearance": "外觀",
   "conversions": "轉換",
   "findOutMore": "進一步了解",

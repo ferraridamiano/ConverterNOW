@@ -62,6 +62,10 @@
   "useDeviceColor": "Bruk enhetens farger",
   "pickColor": "Velg en farge",
   "themeColor": "Temafarge",
+  "uiScale": "UI scale",
+  "@uiScale": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
   "appearance": "Utseende",
   "conversions": "Omregninger",
   "findOutMore": "Finn ut mer",

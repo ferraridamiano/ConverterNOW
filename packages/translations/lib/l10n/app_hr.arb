@@ -61,6 +61,10 @@
   "useDeviceColor": "Koristi boje uređaja",
   "pickColor": "Odaberi boju",
   "themeColor": "Boja teme",
+  "uiScale": "UI scale",
+  "@uiScale": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
   "appearance": "Izgled",
   "conversions": "Konverzije",
   "findOutMore": "Saznaj više",

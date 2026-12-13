@@ -161,28 +161,8 @@ class SettingsPage extends ConsumerWidget {
                           );
                     },
                   ),
-                  ListTile(
-                    title: Text(l10n.themeColor),
-                    leading: Icon(Icons.palette_outlined, color: iconColor),
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: borderRadius,
-                    ),
-                    trailing: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      child: Container(
-                        width: 24,
-                        height: 24,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(24 / 2),
-                          color: ref.watch(actualColorThemeProvider),
-                        ),
-                      ),
-                    ),
-                    onTap: () => showDialog(
-                      context: context,
-                      builder: (context) => const ColorPickerDialog(),
-                    ),
-                  ),
+                  if (kIsWeb || Platform.isLinux || Platform.isWindows)
+                    _UiScaleTile(iconColor: iconColor),
                   SegmentedButtonListTile(
                     leading: Icon(Icons.contrast, color: iconColor),
                     title: l10n.theme,
@@ -212,6 +192,28 @@ class SettingsPage extends ConsumerWidget {
                     },
                     shape: const RoundedRectangleBorder(
                       borderRadius: borderRadius,
+                    ),
+                  ),
+                  ListTile(
+                    title: Text(l10n.themeColor),
+                    leading: Icon(Icons.palette_outlined, color: iconColor),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: borderRadius,
+                    ),
+                    trailing: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(24 / 2),
+                          color: ref.watch(actualColorThemeProvider),
+                        ),
+                      ),
+                    ),
+                    onTap: () => showDialog(
+                      context: context,
+                      builder: (context) => const ColorPickerDialog(),
                     ),
                   ),
                   SwitchListTile(
@@ -673,6 +675,56 @@ class SettingsPage extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UiScaleTile extends ConsumerStatefulWidget {
+  const _UiScaleTile({required this.iconColor});
+
+  final Color iconColor;
+
+  @override
+  ConsumerState<_UiScaleTile> createState() => _UiScaleTileState();
+}
+
+class _UiScaleTileState extends ConsumerState<_UiScaleTile> {
+  /// Value shown while dragging, before it is applied to the whole app.
+  double? _dragValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final percent = ref.watch(uiScaleProvider).value ?? 100;
+    final value = _dragValue ?? percent / 100;
+
+    return ListTile(
+      leading: Icon(Icons.zoom_out_map_rounded, color: widget.iconColor),
+      title: Text(l10n.uiScale),
+      subtitle: Text('${value.toStringAsFixed(1)}x'),
+      shape: const RoundedRectangleBorder(
+        borderRadius: SettingsPage.borderRadius,
+      ),
+      trailing: SizedBox(
+        // Same width as the theme SegmentedButton.
+        width: 216,
+        child: Slider(
+          value: value,
+          year2023: false,
+          min: 0.5,
+          max: 2,
+          divisions: 15,
+          showValueIndicator: .never,
+          padding: EdgeInsets.zero,
+          onChanged: (val) => setState(() => _dragValue = val),
+          // Apply only on release: scaling the app while dragging would move
+          // the slider under the pointer.
+          onChangeEnd: (val) {
+            ref.read(uiScaleProvider.notifier).set((val * 10).round() * 10);
+            setState(() => _dragValue = null);
+          },
         ),
       ),
     );

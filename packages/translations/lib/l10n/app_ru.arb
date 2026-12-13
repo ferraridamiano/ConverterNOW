@@ -62,6 +62,10 @@
   "useDeviceColor": "Использовать цвет устройства",
   "pickColor": "Выбрать цвет",
   "themeColor": "Цвет темы",
+  "uiScale": "UI scale",
+  "@uiScale": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
   "appearance": "Внешний вид",
   "conversions": "Преобразования",
   "findOutMore": "Узнать больше",

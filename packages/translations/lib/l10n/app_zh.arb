@@ -74,6 +74,10 @@
   "useDeviceColor": "使用系统设置的强调色",
   "pickColor": "选择颜色",
   "themeColor": "主题色",
+  "uiScale": "UI scale",
+  "@uiScale": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
   "appearance": "外观",
   "conversions": "转换",
   "findOutMore": "更多",

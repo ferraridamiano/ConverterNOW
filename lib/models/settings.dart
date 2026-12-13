@@ -106,6 +106,14 @@ final isPureDarkProvider =
         ..validate = (val) => val != null;
     });
 
+final uiScaleProvider = AsyncNotifierProvider<SettingsNotifier<int?>, int?>(() {
+  return SettingsNotifier<int?>()
+    ..prefKey = 'ui_scale_percent'
+    ..defaultValue = 100
+    ..validate = (val) =>
+        val != null && val >= 50 && val <= 200 && val % 10 == 0;
+});
+
 final propertySelectionOnStartupProvider =
     AsyncNotifierProvider<SettingsNotifier<bool?>, bool?>(() {
       return SettingsNotifier<bool?>()

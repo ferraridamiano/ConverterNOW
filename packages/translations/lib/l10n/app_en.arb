@@ -62,6 +62,7 @@
   "useDeviceColor": "Use device color",
   "pickColor": "Pick a color",
   "themeColor": "Theme color",
+  "uiScale": "UI scale",
   "appearance": "Appearance",
   "conversions": "Conversions",
   "findOutMore": "Find out more",

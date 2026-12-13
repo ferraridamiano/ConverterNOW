@@ -360,7 +360,7 @@ class DropdownListTile extends StatelessWidget {
           initialSelection: value,
           onSelected: onChanged,
           requestFocusOnTap: false,
-          width: 170,
+          width: 216,
           inputDecorationTheme: const InputDecorationTheme(
             outlineBorder: BorderSide.none,
           ),
