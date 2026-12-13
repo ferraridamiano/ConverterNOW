@@ -40,7 +40,7 @@ dependencies:
   # Translations
   intl: ^0.20.3
   # Material widgets
-  material_ui: ^1.11.1
+  material_ui: ^1.13.0
   # App version
   package_info_plus: ^10.2.2
   # Required for import/export

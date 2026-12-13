@@ -17,6 +17,8 @@ dependencies:
     sdk: flutter
   
   intl: ^0.20.3
+  # Material widgets
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:
