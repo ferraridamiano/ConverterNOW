@@ -80,6 +80,7 @@ dev_dependencies:
     sdk: flutter
   melos: ^8.10.1
   msix: ^3.18.0
+  shared_preferences_platform_interface: ^2.4.2
   test: ^1.31.1
 
 melos:
