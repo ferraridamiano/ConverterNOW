@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:converterpro/models/default_exchange_rates.g.dart' as generated;
+import 'package:converterpro/models/exchange_rate_sources.dart';
 import 'package:converterpro/models/settings.dart';
 import 'package:converterpro/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,66 +93,66 @@ class CurrenciesNotifier extends AsyncNotifier<Currencies> {
     return Currencies();
   }
 
-  /// Updates the exchange rates with the latest values. If the download fails
-  /// it is retried once after a second. If both attempts fail, the saved data
-  /// (if any) is returned together with the error that caused the failure.
+  /// Updates the exchange rates with the latest values. The ECB rates are
+  /// required; the IMF rates are optional and, if unavailable, the previously
+  /// saved values are kept. Each download is retried once after a second.
   Future<Currencies> _downloadCurrencies() async {
-    final stringRequest = Currencies.defaultExchangeRates.keys
-        .where((e) => e != 'EUR')
-        .join('+');
     final httpClient = createHttpClient();
-    Object? error;
     try {
-      for (var attempt = 0; attempt < 2; attempt++) {
-        if (attempt > 0) {
-          await Future<void>.delayed(const Duration(seconds: 1));
-        }
-        try {
-          final response = await httpClient
-              .get(
-                Uri.https(
-                  'data-api.ecb.europa.eu',
-                  'service/data/EXR/D.$stringRequest.EUR.SP00.A',
-                  {
-                    'lastNObservations': '1',
-                    'detail': 'dataonly',
-                    'format': 'csvdata',
-                  },
-                ),
-              )
-              .timeout(const Duration(seconds: 10));
+      final Map<String, double> ecbRates;
+      try {
+        ecbRates = await _withRetry(() => fetchEcbRates(httpClient));
+      } catch (e) {
+        return _readSavedCurrencies().copyWith(downloadError: e);
+      }
 
-          // if successful
-          if (response.statusCode == 200) {
-            var lastUpdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
-            Map<String, double> exchangeRates = {'EUR': 1};
-            final rows = const LineSplitter().convert(response.body);
-            final tableHeader = rows[0].split(',');
-            final valueIndex = tableHeader.indexOf('OBS_VALUE');
-            final currencyIndex = tableHeader.indexOf('CURRENCY');
-            rows.removeAt(0);
-            for (var row in rows) {
-              final elements = row.split(',');
-              final currency = elements[currencyIndex];
-              final value = double.parse(elements[valueIndex]);
-              exchangeRates[currency] = value;
-            }
-            pref.setString('currenciesRates', jsonEncode(exchangeRates));
-            pref.setString('lastUpdateCurrencies', lastUpdate);
-            return Currencies(
-              exchangeRates: exchangeRates,
-              lastUpdate: lastUpdate,
-            );
-          }
-          throw Exception('HTTP status ${response.statusCode}');
+      Object? imfError;
+      var imfRates = <String, double>{};
+      final usdPerEur = ecbRates['USD'];
+      if (usdPerEur != null && usdPerEur > 0) {
+        try {
+          imfRates = await _withRetry(
+            () => fetchImfRates(httpClient, usdPerEur: usdPerEur),
+          );
         } catch (e) {
           dPrint(e.toString);
-          error = e;
+          imfError = e;
         }
+      } else {
+        imfError = Exception('Missing USD rate in ECB response');
       }
+
+      final lastUpdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
+      final exchangeRates = <String, double>{
+        ..._readSavedCurrencies().exchangeRates,
+        ...ecbRates,
+        ...imfRates,
+      };
+      pref.setString('currenciesRates', jsonEncode(exchangeRates));
+      pref.setString('lastUpdateCurrencies', lastUpdate);
+      return Currencies(
+        exchangeRates: exchangeRates,
+        lastUpdate: lastUpdate,
+        downloadError: imfError,
+      );
     } finally {
       httpClient.close();
     }
-    return _readSavedCurrencies().copyWith(downloadError: error);
   }
+}
+
+Future<T> _withRetry<T>(Future<T> Function() action) async {
+  Object? error;
+  for (var attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    try {
+      return await action();
+    } catch (e) {
+      dPrint(e.toString);
+      error = e;
+    }
+  }
+  throw error!;
 }

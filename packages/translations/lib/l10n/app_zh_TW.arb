@@ -393,6 +393,106 @@
   "isk": "冰島克朗",
   "twd": "新台幣",
   "mad": "摩洛哥迪拉姆",
+  "aed": "UAE dirham",
+  "@aed": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "ars": "Argentine peso",
+  "@ars": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "bdt": "Bangladeshi taka",
+  "@bdt": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "bhd": "Bahraini dinar",
+  "@bhd": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "bnd": "Brunei dollar",
+  "@bnd": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "bwp": "Botswana pula",
+  "@bwp": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "clp": "Chilean peso",
+  "@clp": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "gel": "Georgian lari",
+  "@gel": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "jod": "Jordanian dinar",
+  "@jod": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "kes": "Kenyan shilling",
+  "@kes": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "kwd": "Kuwaiti dinar",
+  "@kwd": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "kzt": "Kazakhstani tenge",
+  "@kzt": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "mnt": "Mongolian tugrik",
+  "@mnt": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "mur": "Mauritian rupee",
+  "@mur": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "ngn": "Nigerian naira",
+  "@ngn": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "omr": "Omani rial",
+  "@omr": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "pen": "Peruvian sol",
+  "@pen": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "pkr": "Pakistani rupee",
+  "@pkr": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "qar": "Qatari riyal",
+  "@qar": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "rsd": "Serbian dinar",
+  "@rsd": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "sar": "Saudi riyal",
+  "@sar": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "ttd": "Trinidad and Tobago dollar",
+  "@ttd": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "uah": "Ukrainian hryvnia",
+  "@uah": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "uyu": "Uruguayan peso",
+  "@uyu": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "zmw": "Zambian kwacha",
+  "@zmw": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
 
   "euChina": "歐盟 & 中國",
   "ukIndiaChild": "英國 & 印度 - 孩童",
