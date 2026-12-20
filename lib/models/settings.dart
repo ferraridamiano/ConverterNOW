@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:converterpro/styles/consts.dart';
+import 'package:converterpro/utils/fraction.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,6 +97,25 @@ final thousandsSeparatorProvider =
         ..prefKey = 'thousands_separator'
         ..defaultValue = true
         ..validate = (val) => val != null;
+    });
+
+/// Whether imperial units show their results as fractions (see
+/// `lib/utils/fraction.dart`).
+final fractionDisplayProvider =
+    AsyncNotifierProvider<SettingsNotifier<bool?>, bool?>(() {
+      return SettingsNotifier<bool?>()
+        ..prefKey = 'fraction_display'
+        ..defaultValue = false
+        ..validate = (val) => val != null;
+    });
+
+/// The denominator results are rounded to when shown as fractions.
+final fractionPrecisionProvider =
+    AsyncNotifierProvider<SettingsNotifier<int?>, int?>(() {
+      return SettingsNotifier<int?>()
+        ..prefKey = 'fraction_precision'
+        ..defaultValue = 128
+        ..validate = (val) => fractionPrecisions.contains(val);
     });
 
 final isPureDarkProvider =

@@ -1,0 +1,37 @@
+import 'package:units_converter/units_converter.dart';
+
+/// Units whose results are shown as fractions when the fraction display
+/// setting is on.
+const Set<Object> imperialUnits = {
+  LENGTH.inches,
+  LENGTH.feet,
+  LENGTH.feetUs,
+  LENGTH.yards,
+  LENGTH.miles,
+  MASS.ounces,
+  MASS.pounds,
+  MASS.stones,
+  VOLUME.teaspoonsUs,
+  VOLUME.tablespoonsUs,
+  VOLUME.usFluidOunces,
+  VOLUME.imperialFluidOunces,
+  VOLUME.usCups,
+  VOLUME.imperialCup,
+  VOLUME.usPints,
+  VOLUME.imperialPints,
+  VOLUME.usQuarts,
+  VOLUME.imperialQuarts,
+  VOLUME.usGallons,
+  VOLUME.imperialGallons,
+  VOLUME.usGill,
+  VOLUME.imperialGill,
+  VOLUME.cubicInches,
+  VOLUME.cubicFeet,
+  VOLUME.cubicYard,
+  AREA.squareInches,
+  AREA.squareFeet,
+  AREA.squareFeetUs,
+  AREA.squareYard,
+  AREA.squareMiles,
+  AREA.acres,
+};
