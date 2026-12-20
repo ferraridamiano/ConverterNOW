@@ -11,21 +11,24 @@ import 'package:http/http.dart' as http;
 /// Usage:
 ///   dart run tools/generate_exchange_rates.dart
 ///
-/// If the ECB API is unreachable, the existing generated file is preserved
-/// and a warning is printed. If only the IMF API is unreachable, the existing
-/// values for the IMF currencies are kept.
+/// If the ECB or IMF API is unreachable, the existing rates are kept (or the
+/// bundled fallback rates are used on a fresh checkout) and a warning is
+/// printed.
 Future<void> main() async {
   final outputFile = File('lib/models/default_exchange_rates.g.dart');
+  final existingRates = _readExistingRates(outputFile);
   final client = http.Client();
 
-  final Map<String, double> ecbRates;
+  Map<String, double> ecbRates;
   try {
     print('Fetching exchange rates from ECB...');
-    ecbRates = await fetchEcbRates(client);
+    ecbRates = await _withRetry(() => fetchEcbRates(client));
   } catch (e) {
-    client.close();
-    _handleError('Failed to fetch ECB rates: $e', outputFile);
-    return;
+    print('WARNING: Failed to fetch ECB rates: $e');
+    ecbRates = {
+      for (final currency in ['EUR', ...ecbCurrencies])
+        currency: existingRates[currency] ?? _fallbackRates[currency]!,
+    };
   }
 
   var imfRates = <String, double>{};
@@ -35,7 +38,9 @@ Future<void> main() async {
     if (usdPerEur == null || usdPerEur <= 0) {
       throw Exception('Missing USD rate in ECB response');
     }
-    imfRates = await fetchImfRates(client, usdPerEur: usdPerEur);
+    imfRates = await _withRetry(
+      () => fetchImfRates(client, usdPerEur: usdPerEur),
+    );
   } catch (e) {
     print('WARNING: Failed to fetch IMF rates: $e');
   } finally {
@@ -43,23 +48,22 @@ Future<void> main() async {
   }
 
   final exchangeRates = <String, double>{...ecbRates};
-  final existingRates = _readExistingRates(outputFile);
   for (final currency in imfCurrencies.keys) {
-    final rate = imfRates[currency];
-    if (rate != null) {
-      exchangeRates[currency] = rate;
-    } else if (existingRates.containsKey(currency)) {
-      print(
-        'WARNING: Missing fresh rate for $currency, keeping existing value.',
-      );
-      exchangeRates[currency] = existingRates[currency]!;
-    } else {
+    final rate =
+        imfRates[currency] ??
+        existingRates[currency] ??
+        _fallbackRates[currency];
+    if (rate == null) {
       _handleError(
         'Missing fresh rate for $currency in IMF response',
         outputFile,
       );
       return;
     }
+    if (!imfRates.containsKey(currency)) {
+      print('WARNING: Missing fresh rate for $currency, using fallback value.');
+    }
+    exchangeRates[currency] = rate;
   }
 
   final now = DateTime.now();
@@ -97,6 +101,83 @@ Future<void> main() async {
     '✓ Generated ${outputFile.path} with ${exchangeRates.length} '
     'currencies (date: $dateStr)',
   );
+}
+
+/// Last known exchange rates relative to EUR, used when the APIs are
+/// unavailable during bootstrap on a fresh checkout (where no generated file
+/// exists yet).
+const _fallbackRates = <String, double>{
+  'EUR': 1.0,
+  'AED': 3.931044,
+  'ARS': 1637.1768,
+  'AUD': 1.6548,
+  'BDT': 132.670728,
+  'BHD': 0.4024704,
+  'BND': 1.38156528,
+  'BRL': 6.0752,
+  'BWP': 14.82760896,
+  'CAD': 1.5453,
+  'CHF': 0.9293,
+  'CLP': 1106.3868479999999,
+  'CNY': 7.1757,
+  'CZK': 24.5,
+  'DKK': 7.4756,
+  'GBP': 0.83648,
+  'GEL': 2.78849904,
+  'HKD': 8.3868,
+  'HUF': 365.7,
+  'IDR': 19717.36,
+  'ILS': 3.5508,
+  'INR': 98.813,
+  'ISK': 136.4,
+  'JOD': 0.759984,
+  'JPY': 172.87,
+  'KES': 139.09848,
+  'KRW': 1439.74,
+  'KWD': 0.3307536,
+  'KZT': 485.822448,
+  'MNT': 3864.7434240000002,
+  'MUR': 50.82591024,
+  'MXN': 21.3959,
+  'MYR': 4.4807,
+  'NGN': 1441.0329576,
+  'NOK': 10.7,
+  'NZD': 1.9989,
+  'OMR': 0.4115688,
+  'PEN': 3.7142880000000003,
+  'PHP': 68.66,
+  'PKR': 296.14815672,
+  'PLN': 4.4383,
+  'QAR': 3.896256,
+  'RON': 5.3497,
+  'RSD': 112.4519424,
+  'SAR': 4.014,
+  'SEK': 11.283,
+  'SGD': 1.3933,
+  'THB': 36.608,
+  'TRY': 55.0372,
+  'TTD': 7.22477184,
+  'UAH': 48.73456272,
+  'USD': 1.0704,
+  'UYU': 43.6551936,
+  'ZAR': 18.9676,
+  'ZMW': 21.653847942857173,
+};
+
+Future<T> _withRetry<T>(Future<T> Function() action) async {
+  Object? error;
+  for (var attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    try {
+      return await action();
+    } catch (e) {
+      print('WARNING: Attempt ${attempt + 1} failed: $e');
+      error = e;
+    }
+  }
+  throw error!;
 }
 
 Map<String, double> _readExistingRates(File outputFile) {
