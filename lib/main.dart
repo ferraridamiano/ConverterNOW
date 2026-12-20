@@ -14,6 +14,12 @@ void main() async {
     yield LicenseEntryWithLineBreaks([
       'Josefin Sans',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(
+      ['Noto Emoji Region Flags'],
+      await rootBundle.loadString(
+        'assets/licenses/noto_emoji_region_flags.txt',
+      ),
+    );
   });
 
   // On web, reflect imperative navigations (e.g. the pushed Settings page) in

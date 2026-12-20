@@ -470,6 +470,10 @@ String _getLastUpdateString(
 }
 
 Future<void> _forceCurrenciesUpdate(BuildContext context, WidgetRef ref) async {
+  // If internet is revoked, do nothing
+  if (ref.read(revokeInternetProvider).value ?? true) {
+    return;
+  }
   final updatingNotifier = ref.read(_isCurrenciesUpdatingProvider.notifier);
   updatingNotifier.state = true;
   try {

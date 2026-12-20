@@ -130,6 +130,7 @@ flutter:
   assets:
     - assets/app_icons_opti/
     - assets/fonts/OFL.txt
+    - assets/licenses/noto_emoji_region_flags.txt
     - assets/property_icons_opti/
     - assets/flags_opti/
     - assets/flags/ar.png
