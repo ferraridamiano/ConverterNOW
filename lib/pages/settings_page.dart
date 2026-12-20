@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:converterpro/models/appimage_updater.dart';
 import 'package:converterpro/models/currencies.dart';
 import 'package:converterpro/models/import_export.dart';
 import 'package:converterpro/models/settings.dart';
+import 'package:converterpro/pages/appimage_update_dialog.dart';
 import 'package:converterpro/utils/palette.dart';
 import 'package:converterpro/utils/utils.dart';
 import 'package:converterpro/utils/utils_widgets.dart';
@@ -56,6 +58,8 @@ class SettingsPage extends ConsumerWidget {
             DateTime.now().millisecondsSinceEpoch >=
                 donationBannerDismissedUntil);
 
+    final isAppImage =
+        ref.watch(appImageEnvironmentProvider).appImagePath != null;
     final iconColor = getIconColor(Theme.of(context));
     final titlesStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
       color: switch (Theme.brightnessOf(context)) {
@@ -518,6 +522,31 @@ class SettingsPage extends ConsumerWidget {
                     ),
                     child: Text(l10n.findOutMore, style: titlesStyle),
                   ),
+                  if (isAppImage)
+                    ListTile(
+                      leading: Icon(
+                        Icons.system_update_alt_outlined,
+                        color: iconColor,
+                      ),
+                      title: Text(l10n.checkForUpdates),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: borderRadius,
+                      ),
+                      onTap: () {
+                        final status = ref.read(appImageUpdaterProvider).status;
+                        if (status == AppImageUpdateStatus.idle ||
+                            status == AppImageUpdateStatus.upToDate ||
+                            status == AppImageUpdateStatus.error) {
+                          ref
+                              .read(appImageUpdaterProvider.notifier)
+                              .checkForUpdates();
+                        }
+                        showDialog<void>(
+                          context: context,
+                          builder: (context) => const AppImageUpdateDialog(),
+                        );
+                      },
+                    ),
                   ListTile(
                     leading: Icon(Icons.computer, color: iconColor),
                     title: Text(l10n.otherPlatforms),
@@ -620,23 +649,6 @@ class SettingsPage extends ConsumerWidget {
                         );
                       },
                     ),
-                  ),
-                  ListTile(
-                    leading: Icon(Icons.translate, color: iconColor),
-                    title: Text(l10n.contributeTranslating),
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: borderRadius,
-                    ),
-                    onTap: () {
-                      launchURL(
-                        Uri(
-                          scheme: 'https',
-                          host: 'github.com',
-                          path: '/ferraridamiano/ConverterNOW/issues/2',
-                        ),
-                        mode: LaunchMode.externalApplication,
-                      );
-                    },
                   ),
                   if (!isPlaystore)
                     AnimatedCrossFade(

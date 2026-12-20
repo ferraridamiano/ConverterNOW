@@ -21,6 +21,8 @@ dependencies:
   cronet_http: ^1.10.2
   # Various collection utilities
   collection: ^1.19.1
+  # SHA-256 verification of downloaded updates
+  crypto: ^3.0.8
   # App dynamic color theme
   dynamic_color: ^2.1.0
   # Required for import/export
@@ -43,6 +45,8 @@ dependencies:
   material_ui: ^1.13.0
   # App version
   package_info_plus: ^10.2.2
+  # Compare the app version with release tags
+  pub_semver: ^2.2.1
   # Required for import/export
   path_provider: ^2.1.6
   # Android app shortcuts

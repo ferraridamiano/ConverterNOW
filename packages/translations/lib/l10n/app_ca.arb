@@ -16,7 +16,6 @@
   "drawerLogo": "Logo del menú",
   "rateApp": "Valoreu l'aplicació",
   "repoGithub": "Obre el repositori a GitHub",
-  "contributeTranslating": "Contribuïu traduint l'aplicació",
   "search": "Cerca",
   "clearAll": "Neteja-ho tot",
   "calculator": "Calculadora",
@@ -173,6 +172,74 @@
   },
   "cancel": "Cancel",
   "@cancel": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "checkForUpdates": "Check for updates",
+  "@checkForUpdates": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "checkingForUpdates": "Checking for updates…",
+  "@checkingForUpdates": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "appUpToDate": "You are using the latest version",
+  "@appUpToDate": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "updateAvailable": "Update available",
+  "@updateAvailable": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "downloadUpdate": "Download update",
+  "@downloadUpdate": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "downloadingUpdate": "Downloading update…",
+  "@downloadingUpdate": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "restartToUpdate": "Restart to update",
+  "@restartToUpdate": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "updateReadyToRestart": "The update has been downloaded. Restart the app to complete the installation.",
+  "@updateReadyToRestart": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "updateFailed": "Update failed",
+  "@updateFailed": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "updateInternetDisabled": "Internet access is disabled in the settings.",
+  "@updateInternetDisabled": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "updateNetworkError": "Could not reach GitHub. Check your internet connection.",
+  "@updateNetworkError": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "updateNoAssetError": "No compatible update was found for this system.",
+  "@updateNoAssetError": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "updateVerificationError": "The downloaded update could not be verified.",
+  "@updateVerificationError": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "updateNotWritableError": "Cannot write to the folder containing the AppImage. Open the release page to update manually.",
+  "@updateNotWritableError": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "updateInstallError": "The update could not be installed. Open the release page to update manually.",
+  "@updateInstallError": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "openReleasePage": "Open release page",
+  "@openReleasePage": {
+    "description": "Not yet translated. Once done, remove this comment"
+  },
+  "releaseNotes": "Release notes",
+  "@releaseNotes": {
     "description": "Not yet translated. Once done, remove this comment"
   },
 

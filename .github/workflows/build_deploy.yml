@@ -19,7 +19,7 @@ jobs:
       run: |
         sudo add-apt-repository universe
         sudo apt-get update
-        sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev desktop-file-utils appstream
+        sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev desktop-file-utils appstream zsync
     
     - name: Setup Flutter
       uses: subosito/flutter-action@v2
@@ -54,6 +54,8 @@ jobs:
         files: |
           converternow-linux-x86_64.tar.gz
           converternow-x86_64.AppImage
+          converternow-x86_64.AppImage.zsync
+          converternow-x86_64.AppImage.sha256
         token: ${{ secrets.GH_TOKEN }}
 
     - name: Upload compiled icons
@@ -77,7 +79,7 @@ jobs:
       run: |
         sudo add-apt-repository universe
         sudo apt-get update
-        sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev desktop-file-utils appstream
+        sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev desktop-file-utils appstream zsync
 
     # Use git because subosito/flutter-action does not support arm64 yet (https://github.com/subosito/flutter-action/issues/345)
     - name: Setup Flutter
@@ -126,6 +128,8 @@ jobs:
         files: |
           converternow-linux-aarch64.tar.gz
           converternow-aarch64.AppImage
+          converternow-aarch64.AppImage.zsync
+          converternow-aarch64.AppImage.sha256
         token: ${{ secrets.GH_TOKEN }}
 
   build_android:

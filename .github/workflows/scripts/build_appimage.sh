@@ -30,5 +30,8 @@ cp assets/logo.png ConverterNOW.AppDir/usr/share/icons/hicolor/512x512/apps/
 # would fail validation; keep it in the source metainfo (used by Flathub) but not
 # in the AppImage copy.
 sed '/<url type="vcs-browser">/d' linux/io.github.ferraridamiano.ConverterNOW.metainfo.xml > ConverterNOW.AppDir/usr/share/metainfo/io.github.ferraridamiano.ConverterNOW.appdata.xml
-APPIMAGETOOL_APP_NAME=converternow ./"$appimagetool" ConverterNOW.AppDir
+output="converternow-${arch_label}.AppImage"
+update_info="gh-releases-zsync|ferraridamiano|ConverterNOW|latest|${output}.zsync"
+APPIMAGETOOL_APP_NAME=converternow ./"$appimagetool" -u "$update_info" ConverterNOW.AppDir "$output"
+sha256sum "$output" > "$output.sha256"
 rm -r ConverterNOW.AppDir "$appimagetool"
