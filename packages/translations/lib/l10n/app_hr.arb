@@ -60,10 +60,7 @@
   "useDeviceColor": "Koristi boje uređaja",
   "pickColor": "Odaberi boju",
   "themeColor": "Boja teme",
-  "uiScale": "UI scale",
-  "@uiScale": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "uiScale": "Veličina sučelja",
   "appearance": "Izgled",
   "conversions": "Konverzije",
   "findOutMore": "Saznaj više",
@@ -138,7 +135,7 @@
   "inches": "Inč",
   "feet": "Stopa",
   "nauticalMiles": "Nautička milja",
-  "yards": "Jardovi",
+  "yards": "Jard",
   "miles": "Milja",
   "millimeters": "Milimetar",
   "micrometers": "Mikrometar",
@@ -150,7 +147,7 @@
   "lightYears": "Svjetlosna godina",
   "parsec": "Parsek",
   "mils": "Tisućinka inča",
-  "feetUsSurvey": "Stopa (US survey)",
+  "feetUsSurvey": "Stopa (američka anketa)",
 
   "squareMeters": "Kvadratni metar",
   "squareCentimeters": "Kvadratni centimetar",
@@ -195,15 +192,15 @@
   "metricCup": "Metrična šalica",
   "britishCup": "Britanska šalica",
   "usBarrel": "Američka bačva",
-  "cubicYard": "Kubični yard",
+  "cubicYard": "Kubični jard",
   "cubicCentimeters": "Kubični centimetar",
   "cubicFeet": "Kubična stopa",
   "cubicInches": "Kubični inč",
   "cubicMillimeters": "Kubični milimetar",
   "imperialFluidOunces": "Imperijalna unca tekućine",
   "usFluidOunces": "Američka unca tekućine",
-  "imperialGill": "Imperijalni gill",
-  "usGill": "Američki gill",
+  "imperialGill": "Imperijalni gil",
+  "usGill": "Američki gil",
   "usQuarts": "Četvrtina američkog galona",
   "microliters": "Mikrolitar",
   "deciliters": "Decilitar",
@@ -221,7 +218,7 @@
   "hours": "Sat",
   "days": "Dan",
   "weeks": "Tjedan",
-  "years": "Godina (365)",
+  "years": "Godina",
   "averageMonth": "Prosječni mjesec",
   "lustrum": "Lustrum",
   "decades": "Desetljeće",
@@ -257,17 +254,11 @@
   "uma": "Atomska jedinica mase",
   "carats": "Karat",
   "centigrams": "Centigram",
-  "pennyweights": "Pennyweights",
+  "pennyweights": "Penivejt",
   "troyOunces": "Troy unca",
-  "stones": "Stones",
-  "shortTon": "Short ton",
-  "@shortTon": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "longTon": "Long ton",
-  "@longTon": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "stones": "Kamen",
+  "shortTon": "Kratka (američka) tona",
+  "longTon": "Duga (engleska) tona",
 
   "pascal": "Paskal",
   "atmosphere": "Atmosfera",
@@ -331,105 +322,30 @@
   "twd": "Novotajvanski dolar",
   "mad": "Marokanski dirham",
   "aed": "UAE dirham",
-  "@aed": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "ars": "Argentine peso",
-  "@ars": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "bdt": "Bangladeshi taka",
-  "@bdt": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "bhd": "Bahraini dinar",
-  "@bhd": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "bnd": "Brunei dollar",
-  "@bnd": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "bwp": "Botswana pula",
-  "@bwp": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "clp": "Chilean peso",
-  "@clp": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "gel": "Georgian lari",
-  "@gel": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "jod": "Jordanian dinar",
-  "@jod": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "kes": "Kenyan shilling",
-  "@kes": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "kwd": "Kuwaiti dinar",
-  "@kwd": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "kzt": "Kazakhstani tenge",
-  "@kzt": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "mnt": "Mongolian tugrik",
-  "@mnt": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "mur": "Mauritian rupee",
-  "@mur": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "ngn": "Nigerian naira",
-  "@ngn": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "omr": "Omani rial",
-  "@omr": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "pen": "Peruvian sol",
-  "@pen": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "pkr": "Pakistani rupee",
-  "@pkr": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "qar": "Qatari riyal",
-  "@qar": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "rsd": "Serbian dinar",
-  "@rsd": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "sar": "Saudi riyal",
-  "@sar": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "ttd": "Trinidad and Tobago dollar",
-  "@ttd": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "uah": "Ukrainian hryvnia",
-  "@uah": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "uyu": "Uruguayan peso",
-  "@uyu": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "zmw": "Zambian kwacha",
-  "@zmw": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "ars": "Argentinski peso",
+  "bdt": "Bangladeški taka",
+  "bhd": "Bahrainijski dinar",
+  "bnd": "Bruneijski dolar",
+  "bwp": "Botsvanska pula",
+  "clp": "Čileanski peso",
+  "gel": "Gruzijski lari",
+  "jod": "Jordanski dinar",
+  "kes": "Kenijski šiling",
+  "kwd": "Kuvajtski dinar",
+  "kzt": "Kazahstanski tenge",
+  "mnt": "Mongolski tugrik",
+  "mur": "Mauricijska rupija",
+  "ngn": "Nigerijski naira",
+  "omr": "Omanski rijal",
+  "pen": "Peruanski sol",
+  "pkr": "Pakistanska rupija",
+  "qar": "Katarski rial",
+  "rsd": "Srpski dinar",
+  "sar": "Saudijski rijal",
+  "ttd": "Trininadtobaški dolar",
+  "uah": "Ukrajinska hrivnja",
+  "uyu": "Urugvajski pezo",
+  "zmw": "Zambijska kvača",
 
   "euChina": "EU i kina",
   "ukIndiaChild": "UK i indija – djeca",
@@ -459,19 +375,13 @@
   "poundForceFeet": "Funta-sila stopa",
   "kilogramForceMeter": "Kilogram-sila metar",
   "poundalMeter": "Poundal metar",
-  "poundForceInch": "Pound-force inch",
-  "@poundForceInch": {
-    "description": "Not yet translated. Once done, remove this comment."
-  },
+  "poundForceInch": "Funta-sila po inču",
 
   "kilometersLiter": "Kilometar na litru",
   "liters100km": "Litra na 100 km",
   "milesUsGallon": "Milja na američki galon",
   "milesImperialGallon": "Milja na imperijalni galon",
-  "milesPerLiter": "Miles per liter",
-  "@milesPerLiter": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "milesPerLiter": "Milja po litri",
 
   "decimal": "Decimalni",
   "hexadecimal": "Heksadecimalni",
@@ -481,29 +391,11 @@
   "bit": "Bit",
   "nibble": "Nibble",
   "kilobit": "Kilobit",
-  "@kilobit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "megabit": "Megabit",
-  "@megabit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "gigabit": "Gigabit",
-  "@gigabit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "terabit": "Terabit",
-  "@terabit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "petabit": "Petabit",
-  "@petabit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "exabit": "Eksabit",
-  "@exabit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "kibibit": "Kibibit",
   "mebibit": "Mebibit",
   "gibibit": "Gibibit",
@@ -512,29 +404,11 @@
   "exbibit": "Eksbibit",
   "byte": "Bajt",
   "kilobyte": "Kilobajt",
-  "@kilobyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "megabyte": "Megabajt",
-  "@megabyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "gigabyte": "Gigabajt",
-  "@gigabyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "terabyte": "Terabajt",
-  "@terabyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "petabyte": "Petabajt",
-  "@petabyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "exabyte": "Eksabajt",
-  "@exabyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "kibibyte": "Kibibajt",
   "mebibyte": "Mebibajt",
   "gibibyte": "Gibibajt",
