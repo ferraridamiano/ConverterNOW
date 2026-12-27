@@ -27,13 +27,32 @@ class CalculatorWidget extends StatelessWidget {
   );
 }
 
-class _CalculatorWidget extends ConsumerWidget {
-  final FocusNode focusKeyboard = FocusNode();
-
-  _CalculatorWidget();
+class _CalculatorWidget extends ConsumerStatefulWidget {
+  const _CalculatorWidget();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_CalculatorWidget> createState() => _CalculatorWidgetState();
+}
+
+class _CalculatorWidgetState extends ConsumerState<_CalculatorWidget> {
+  final FocusNode _focusKeyboard = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusKeyboard.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusKeyboard.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Shortcuts(
       shortcuts: <LogicalKeySet, Intent>{
         LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyV):
@@ -65,75 +84,68 @@ class _CalculatorWidget extends ConsumerWidget {
               child: SizedBox(
                 width: constraints.maxWidth,
                 height: 480,
-                child: Builder(
-                  builder: (context) {
-                    focusKeyboard.requestFocus();
-                    return KeyboardListener(
-                      focusNode: focusKeyboard,
-                      onKeyEvent: (KeyEvent event) {
-                        if (event.runtimeType.toString() == 'KeyDownEvent') {
-                          switch (event.logicalKey) {
-                            case LogicalKeyboardKey.backspace:
-                              ref
-                                  .read(Calculator.provider.notifier)
-                                  .adaptiveDeleteClear();
-                            case LogicalKeyboardKey.delete:
-                              ref.read(Calculator.provider.notifier).clearAll();
-                            case LogicalKeyboardKey.enter:
-                              ref
-                                  .read(Calculator.provider.notifier)
-                                  .submitChar('=');
-                            default:
-                              ref
-                                  .read(Calculator.provider.notifier)
-                                  .submitChar(event.character ?? '');
-                          }
-                        }
-                      },
-                      child: Column(
-                        children: <Widget>[
-                          Expanded(
-                            flex: 3,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.surface,
-                                borderRadius: const BorderRadius.all(
-                                  Radius.circular(30),
-                                ),
-                              ),
-                              child: Column(
-                                children: [
-                                  // handle
-                                  Center(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 8,
-                                      ),
-                                      child: Container(
-                                        width: 32,
-                                        height: 4,
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurfaceVariant
-                                              .withValues(alpha: 0.4),
-                                          borderRadius: BorderRadius.circular(
-                                            2,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const Expanded(child: CalculatorHeader()),
-                                ],
-                              ),
+                child: KeyboardListener(
+                  focusNode: _focusKeyboard,
+                  onKeyEvent: (KeyEvent event) {
+                    if (event is KeyDownEvent) {
+                      switch (event.logicalKey) {
+                        case LogicalKeyboardKey.backspace:
+                          ref
+                              .read(Calculator.provider.notifier)
+                              .adaptiveDeleteClear();
+                        case LogicalKeyboardKey.delete:
+                          ref.read(Calculator.provider.notifier).clearAll();
+                        case LogicalKeyboardKey.enter:
+                          ref
+                              .read(Calculator.provider.notifier)
+                              .submitChar('=');
+                        default:
+                          ref
+                              .read(Calculator.provider.notifier)
+                              .submitChar(event.character ?? '');
+                      }
+                    }
+                  },
+                  child: Column(
+                    children: <Widget>[
+                      Expanded(
+                        flex: 3,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(30),
                             ),
                           ),
-                          const Expanded(flex: 7, child: CalculatorNumpad()),
-                        ],
+                          child: Column(
+                            children: [
+                              // handle
+                              Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Container(
+                                    width: 32,
+                                    height: 4,
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant
+                                          .withValues(alpha: 0.4),
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const Expanded(child: CalculatorHeader()),
+                            ],
+                          ),
+                        ),
                       ),
-                    );
-                  },
+                      const Expanded(flex: 7, child: CalculatorNumpad()),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -379,7 +391,7 @@ class CalculatorNumpad extends ConsumerWidget {
             Column(
               children: <Widget>[
                 CalculatorButton(
-                  text: ref.read(endNumberProvider) ? 'AC' : '←',
+                  text: ref.watch(endNumberProvider) ? 'AC' : '←',
                   buttonType: ButtonType.clear,
                   onPressed: () {
                     ref

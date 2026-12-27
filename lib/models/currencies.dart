@@ -34,9 +34,19 @@ class Currencies {
   /// object
   factory Currencies.fromJson(String jsonString) {
     final exchangeRates = Map<String, double>.from(defaultExchangeRates);
-    Map jsonData = json.decode(jsonString);
-    for (String key in jsonData.keys) {
-      exchangeRates[key] = jsonData[key];
+    try {
+      final jsonData = json.decode(jsonString);
+      if (jsonData is Map) {
+        for (final entry in jsonData.entries) {
+          final key = entry.key;
+          final value = entry.value;
+          if (key is String && value is num) {
+            exchangeRates[key] = value.toDouble();
+          }
+        }
+      }
+    } catch (_) {
+      // Corrupted stored data: fall back to the default exchange rates.
     }
     return Currencies(exchangeRates: exchangeRates);
   }
@@ -58,33 +68,33 @@ class CurrenciesNotifier extends AsyncNotifier<Currencies> {
   static final provider = AsyncNotifierProvider<CurrenciesNotifier, Currencies>(
     CurrenciesNotifier.new,
   );
-  late SharedPreferencesWithCache pref;
 
   @override
   Future<Currencies> build() async {
-    pref = await ref.read(sharedPref.future);
+    final pref = await ref.read(sharedPref.future);
 
     final String now = DateFormat("yyyy-MM-dd").format(DateTime.now());
     // Let's search before if we already have downloaded the exchange rates
-    String? lastUpdate = pref.getString("lastUpdateCurrencies");
+    final String? lastUpdate = pref.getString("lastUpdateCurrencies");
     // if I have never updated the conversions or if I have updated before today
     // I have to update
     if (!(ref.read(revokeInternetProvider).value ?? false) &&
         (lastUpdate == null || lastUpdate != now)) {
-      return _downloadCurrencies();
+      return _downloadCurrencies(pref);
     }
     // If I already have the data of today I just use it, no need of read them
     // from the web
-    return _readSavedCurrencies();
+    return _readSavedCurrencies(pref);
   }
 
   Future<void> forceCurrenciesDownload() async {
-    state = AsyncData(await _downloadCurrencies());
+    final pref = await ref.read(sharedPref.future);
+    state = AsyncData(await _downloadCurrencies(pref));
   }
 
-  Currencies _readSavedCurrencies() {
-    String? lastUpdate = pref.getString('lastUpdateCurrencies');
-    String? currenciesRead = pref.getString('currenciesRates');
+  Currencies _readSavedCurrencies(SharedPreferencesWithCache pref) {
+    final String? lastUpdate = pref.getString('lastUpdateCurrencies');
+    final String? currenciesRead = pref.getString('currenciesRates');
     if (currenciesRead != null) {
       return Currencies.fromJson(
         currenciesRead,
@@ -96,14 +106,16 @@ class CurrenciesNotifier extends AsyncNotifier<Currencies> {
   /// Updates the exchange rates with the latest values. The ECB rates are
   /// required; the IMF rates are optional and, if unavailable, the previously
   /// saved values are kept. Each download is retried once after a second.
-  Future<Currencies> _downloadCurrencies() async {
+  Future<Currencies> _downloadCurrencies(
+    SharedPreferencesWithCache pref,
+  ) async {
     final httpClient = createHttpClient();
     try {
       final Map<String, double> ecbRates;
       try {
         ecbRates = await _withRetry(() => fetchEcbRates(httpClient));
       } catch (e) {
-        return _readSavedCurrencies().copyWith(downloadError: e);
+        return _readSavedCurrencies(pref).copyWith(downloadError: e);
       }
 
       Object? imfError;
@@ -124,12 +136,12 @@ class CurrenciesNotifier extends AsyncNotifier<Currencies> {
 
       final lastUpdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
       final exchangeRates = <String, double>{
-        ..._readSavedCurrencies().exchangeRates,
+        ..._readSavedCurrencies(pref).exchangeRates,
         ...ecbRates,
         ...imfRates,
       };
-      pref.setString('currenciesRates', jsonEncode(exchangeRates));
-      pref.setString('lastUpdateCurrencies', lastUpdate);
+      await pref.setString('currenciesRates', jsonEncode(exchangeRates));
+      await pref.setString('lastUpdateCurrencies', lastUpdate);
       return Currencies(
         exchangeRates: exchangeRates,
         lastUpdate: lastUpdate,

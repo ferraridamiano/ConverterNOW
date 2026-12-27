@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:converterpro/data/default_order.dart';
 import 'package:converterpro/models/settings.dart';
 import 'package:converterpro/utils/utils.dart';
@@ -15,30 +14,20 @@ class PropertiesOrderNotifier extends AsyncNotifier<List<PROPERTYX>> {
 
   @override
   Future<List<PROPERTYX>> build() async {
-    List<String>? storedList = (await ref.read(
-      sharedPref.future,
-    )).getStringList(storeKey);
+    final prefs = await ref.read(sharedPref.future);
+    final List<String>? storedList = prefs.getStringList(storeKey);
     if (storedList != null) {
-      final newState = storedList
-          .map(
-            (storedString) => defaultPropertiesOrder.firstWhereOrNull(
-              (property) =>
-                  storedString ==
-                  property.toString().substring('PROPERTYX.'.length),
-            ),
-          )
-          .nonNulls
-          .toList();
-      // If there are different properties in the two lists
-      if (newState.length != defaultPropertiesOrder.length) {
-        newState.addAll(
-          defaultPropertiesOrder.toSet().difference(newState.toSet()),
-        );
-        (await ref.read(
-          sharedPref.future,
-        )).setStringList(storeKey, _toStorableString(newState));
+      final propertiesOrder = normalizeStoredOrder(
+        stored: storedList,
+        defaults: defaultPropertiesOrder,
+        serialize: (property) =>
+            property.toString().substring('PROPERTYX.'.length),
+      );
+      // Repair duplicated, unknown or missing entries.
+      if (!listEquals(_toStorableString(propertiesOrder), storedList)) {
+        await prefs.setStringList(storeKey, _toStorableString(propertiesOrder));
       }
-      return newState;
+      return propertiesOrder;
     }
     return defaultPropertiesOrder;
   }
@@ -93,6 +82,30 @@ extension ReversedPropertiesOrdering on List<PROPERTYX> {
       Map.fromEntries(indexed.map((e) => MapEntry(e.$2, e.$1)));
 }
 
+/// Returns [defaults] ordered as in [stored], ignoring unknown and duplicate
+/// entries and appending any missing default item at the end.
+List<T> normalizeStoredOrder<T>({
+  required List<String> stored,
+  required List<T> defaults,
+  required String Function(T) serialize,
+}) {
+  final byKey = {for (final item in defaults) serialize(item): item};
+  final seen = <T>{};
+  final result = <T>[];
+  for (final key in stored) {
+    final item = byKey[key];
+    if (item != null && seen.add(item)) {
+      result.add(item);
+    }
+  }
+  for (final item in defaults) {
+    if (seen.add(item)) {
+      result.add(item);
+    }
+  }
+  return result;
+}
+
 class UnitsOrderNotifier extends AsyncNotifier<Map<PROPERTYX, List>> {
   static final provider =
       AsyncNotifierProvider<UnitsOrderNotifier, Map<PROPERTYX, List>>(
@@ -111,23 +124,17 @@ class UnitsOrderNotifier extends AsyncNotifier<Map<PROPERTYX, List>> {
       if (storedList == null) {
         newState[property] = defaultOrder;
       } else {
-        final storedOrder = storedList
-            .map(
-              (storedString) => defaultOrder.firstWhereOrNull(
-                (unit) => storedString == unit.toString(),
-              ),
-            )
-            .nonNulls
-            .cast()
-            .toList();
-        // Add missing units
-        if (storedOrder.length != defaultOrder.length) {
-          storedOrder.addAll(
-            defaultOrder.toSet().difference(storedOrder.toSet()),
+        final storedOrder = normalizeStoredOrder(
+          stored: storedList,
+          defaults: defaultOrder,
+          serialize: (unit) => unit.toString(),
+        );
+        // Repair duplicated, unknown or missing entries.
+        if (!listEquals(_toStorableString(storedOrder), storedList)) {
+          await prefs.setStringList(
+            storeKey(property),
+            _toStorableString(storedOrder),
           );
-          (await ref.read(
-            sharedPref.future,
-          )).setStringList(storeKey(property), _toStorableString(storedOrder));
         }
         newState[property] = storedOrder;
       }

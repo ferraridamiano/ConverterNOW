@@ -108,7 +108,10 @@ class MyApp extends ConsumerWidget {
               ],
               locale: appLocale,
               builder: (context, child) {
-                if (!kIsWeb && Platform.isLinux && Platform.isWindows) {
+                if (!kIsWeb &&
+                    !Platform.isLinux &&
+                    !Platform.isWindows &&
+                    !Platform.isMacOS) {
                   return child ?? const SizedBox();
                 }
                 final scale = (ref.watch(uiScaleProvider).value ?? 100) / 100;

@@ -38,6 +38,8 @@ class HiddenUnitsNotifier extends AsyncNotifier<Map<PROPERTYX, List>> {
   }
 
   bool set(List hiddenUnits, PROPERTYX property) {
+    final currentState = state.value;
+    if (currentState == null) return false;
     final allUnits = defaultUnitsOrder[property];
     if (allUnits == null) return false;
 
@@ -49,23 +51,33 @@ class HiddenUnitsNotifier extends AsyncNotifier<Map<PROPERTYX, List>> {
     }
 
     // Update the state
-    final newState = {...state.value!};
+    final newState = {...currentState};
     newState[property] = hiddenUnits;
     state = AsyncData(newState);
     // Store the new values
-    ref.read(sharedPref.future).then((prefs) {
+    _storeHiddenUnits(hiddenUnits, property);
+    return true;
+  }
+
+  /// Serializes the writes so that rapid toggles cannot persist an older state
+  /// after a newer one.
+  Future<void> _pendingWrite = Future<void>.value();
+
+  void _storeHiddenUnits(List hiddenUnits, PROPERTYX property) {
+    final prefsFuture = ref.read(sharedPref.future);
+    _pendingWrite = _pendingWrite.then((_) async {
+      final prefs = await prefsFuture;
       if (hiddenUnits.isEmpty) {
         // if there aren't hidden units (all visible), just delete the
         // corresponding value from storage
-        prefs.remove(storeKey(property));
+        await prefs.remove(storeKey(property));
       } else {
-        prefs.setStringList(
+        await prefs.setStringList(
           storeKey(property),
           hiddenUnits.map((e) => e.toString()).toList(),
         );
       }
     });
-    return true;
   }
 
   String storeKey(PROPERTYX property) =>

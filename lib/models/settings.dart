@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:converterpro/styles/consts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,36 +42,58 @@ class SettingsNotifier<T> extends AsyncNotifier<T?> {
   late final T? defaultValue;
   late final bool Function(T?) validate;
 
+  /// Serializes the writes so that rapid changes cannot persist an older value
+  /// after a newer one.
+  Future<void> _pendingWrite = Future<void>.value();
+
   // Returns true if the validation succeded, false otherwise
   bool set(T? value) {
     if (!validate(value)) {
       return false;
     }
     state = AsyncData(value);
-    if (value == null || value == defaultValue) {
-      ref.read(sharedPref.future).then((pref) => pref.remove(prefKey));
-    } else {
-      ref.read(sharedPref.future).then((pref) {
-        if (value is int) {
-          pref.setInt(prefKey, value);
-        } else if (value is bool) {
-          pref.setBool(prefKey, value);
-        } else if (value is String) {
-          pref.setString(prefKey, value);
-        } else if (value is double) {
-          pref.setDouble(prefKey, value);
-        } else {
-          throw UnimplementedError('Type ${T.toString()} not supported');
-        }
-      });
-    }
+    _persist(value);
     return true;
+  }
+
+  void _persist(T? value) {
+    final prefsFuture = ref.read(sharedPref.future);
+    _pendingWrite = _pendingWrite
+        .then((_) async {
+          final pref = await prefsFuture;
+          if (value == null || value == defaultValue) {
+            await pref.remove(prefKey);
+          } else if (value is int) {
+            await pref.setInt(prefKey, value);
+          } else if (value is bool) {
+            await pref.setBool(prefKey, value);
+          } else if (value is String) {
+            await pref.setString(prefKey, value);
+          } else if (value is double) {
+            await pref.setDouble(prefKey, value);
+          } else {
+            throw UnimplementedError('Type ${T.toString()} not supported');
+          }
+        })
+        .catchError((Object error) {
+          debugPrint('Failed to persist $prefKey: $error');
+        });
   }
 
   @override
   Future<T?> build() async {
-    var pref = await ref.watch(sharedPref.future);
-    return pref.get(prefKey) as T? ?? defaultValue;
+    final pref = await ref.watch(sharedPref.future);
+    final stored = pref.get(prefKey);
+    if (stored is T) {
+      try {
+        if (validate(stored)) {
+          return stored;
+        }
+      } catch (_) {
+        // Invalid stored value: fall back to the default.
+      }
+    }
+    return defaultValue;
   }
 }
 
