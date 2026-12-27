@@ -104,7 +104,7 @@ class CustomDrawer extends ConsumerWidget {
                 isEditing ? 'drawerSaveProperties' : 'drawerEditProperties',
               ),
               tooltip: isEditing ? l10n.save : l10n.reorderProperties,
-              icon: Icon(isEditing ? Icons.check : Icons.edit_outlined),
+              icon: Icon(isEditing ? Icons.check : Icons.swap_vert_outlined),
               color: smallTitleColor,
               onPressed: () {
                 ref.read(drawerPropertiesEditingProvider.notifier).state =

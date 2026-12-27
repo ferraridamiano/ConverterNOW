@@ -240,7 +240,7 @@ class _ClearAllFab extends ConsumerWidget {
           key: const ValueKey('clearAll'),
           onPressed: onPressed,
           tooltip: AppLocalizations.of(context)!.clearAll,
-          child: const Icon(Icons.clear_outlined),
+          child: const Icon(Icons.delete_sweep_outlined),
         );
       },
     );

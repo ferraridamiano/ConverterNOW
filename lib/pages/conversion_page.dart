@@ -314,7 +314,9 @@ class _ConversionPageState extends ConsumerState<ConversionPage> {
                       ),
                       tooltip: _isEditingUnits ? l10n.save : l10n.reorderUnits,
                       icon: Icon(
-                        _isEditingUnits ? Icons.check : Icons.edit_outlined,
+                        _isEditingUnits
+                            ? Icons.check
+                            : Icons.checklist_outlined,
                       ),
                       onPressed: () {
                         FocusScope.of(context).unfocus();
