@@ -7,6 +7,12 @@ import 'package:translations/app_localizations.dart';
 
 enum ButtonType { number, operation, clear }
 
+/// Dedicated intent for pasting into the calculator, so that other shortcuts
+/// bound to [ActivateIntent] (e.g. Enter) do not trigger a paste.
+class _PasteIntent extends Intent {
+  const _PasteIntent();
+}
+
 const double _buttonsSpacing = 5;
 
 class CalculatorWidget extends StatelessWidget {
@@ -56,12 +62,12 @@ class _CalculatorWidgetState extends ConsumerState<_CalculatorWidget> {
     return Shortcuts(
       shortcuts: <LogicalKeySet, Intent>{
         LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyV):
-            const ActivateIntent(),
+            const _PasteIntent(),
       },
       child: Actions(
         actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (ActivateIntent intent) {
+          _PasteIntent: CallbackAction<_PasteIntent>(
+            onInvoke: (_PasteIntent intent) {
               Clipboard.getData(Clipboard.kTextPlain).then((value) {
                 if (value != null) {
                   final clipboardContent = value.text;
@@ -84,26 +90,36 @@ class _CalculatorWidgetState extends ConsumerState<_CalculatorWidget> {
               child: SizedBox(
                 width: constraints.maxWidth,
                 height: 480,
-                child: KeyboardListener(
+                child: Focus(
                   focusNode: _focusKeyboard,
-                  onKeyEvent: (KeyEvent event) {
-                    if (event is KeyDownEvent) {
-                      switch (event.logicalKey) {
-                        case LogicalKeyboardKey.backspace:
-                          ref
-                              .read(Calculator.provider.notifier)
-                              .adaptiveDeleteClear();
-                        case LogicalKeyboardKey.delete:
-                          ref.read(Calculator.provider.notifier).clearAll();
-                        case LogicalKeyboardKey.enter:
-                          ref
-                              .read(Calculator.provider.notifier)
-                              .submitChar('=');
-                        default:
-                          ref
-                              .read(Calculator.provider.notifier)
-                              .submitChar(event.character ?? '');
-                      }
+                  onKeyEvent: (FocusNode node, KeyEvent event) {
+                    if (event is! KeyDownEvent) {
+                      return KeyEventResult.ignored;
+                    }
+                    final calculator = ref.read(Calculator.provider.notifier);
+                    switch (event.logicalKey) {
+                      case LogicalKeyboardKey.backspace:
+                        calculator.adaptiveDeleteClear();
+                        return KeyEventResult.handled;
+                      case LogicalKeyboardKey.delete:
+                        calculator.clearAll();
+                        return KeyEventResult.handled;
+                      case LogicalKeyboardKey.enter:
+                      case LogicalKeyboardKey.numpadEnter:
+                        calculator.submitChar('=');
+                        return KeyEventResult.handled;
+                      default:
+                        if (HardwareKeyboard.instance.isControlPressed ||
+                            HardwareKeyboard.instance.isMetaPressed ||
+                            HardwareKeyboard.instance.isAltPressed) {
+                          return KeyEventResult.ignored;
+                        }
+                        final character = event.character;
+                        if (character == null || character.isEmpty) {
+                          return KeyEventResult.ignored;
+                        }
+                        calculator.submitChar(character);
+                        return KeyEventResult.handled;
                     }
                   },
                   child: Column(
@@ -161,16 +177,17 @@ class CalculatorHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final operation = ref.watch(selectedOperationProvider);
+    final calculatorState = ref.watch(Calculator.provider);
+    final operation = calculatorState.operation;
     // The internal state is in canonical form ('.' as decimal separator):
     // swap it with the separator of the current language just for display
     final decimalSeparator = ref.watch(decimalSeparatorProvider);
     final displayText = swapDecimalSeparator(
-      ref.watch(Calculator.provider),
+      calculatorState.currentNumber,
       decimalSeparator,
     );
     final displayPreviewText = swapDecimalSeparator(
-      ref.watch(previewResultProvider),
+      calculatorState.previewResult,
       decimalSeparator,
     );
 
@@ -216,7 +233,7 @@ class CalculatorHeader extends ConsumerWidget {
         SizedBox(
           width: 50,
           child: Center(
-            child: ref.watch(isResultProvider)
+            child: calculatorState.isResult
                 ? IconButton(
                     tooltip: AppLocalizations.of(context)?.copy,
                     icon: Icon(
@@ -273,6 +290,26 @@ class CalculatorNumpad extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final decimalSeparator = ref.watch(decimalSeparatorProvider);
+    final endNumber = ref.watch(
+      Calculator.provider.select((state) => state.endNumber),
+    );
+    final calculator = ref.read(Calculator.provider.notifier);
+
+    CalculatorButton operationButton(String text, VoidCallback onPressed) =>
+        CalculatorButton(
+          text: text,
+          buttonType: ButtonType.operation,
+          onPressed: onPressed,
+        );
+
+    CalculatorButton numberButton(String text) => CalculatorButton(
+      text: text,
+      buttonType: ButtonType.number,
+      onPressed: () => calculator.submitChar(text),
+    );
+
+    Widget column(List<Widget> buttons) =>
+        Column(children: buttons.map((e) => Expanded(child: e)).toList());
 
     return LayoutBuilder(
       builder: (context, constraints) => Padding(
@@ -280,158 +317,45 @@ class CalculatorNumpad extends ConsumerWidget {
         child: Row(
           children: <Widget>[
             if (constraints.maxWidth > breakPoint2)
-              Column(
-                children: <Widget>[
-                  CalculatorButton(
-                    text: 'x²',
-                    buttonType: ButtonType.operation,
-                    onPressed: () {
-                      ref.read(Calculator.provider.notifier).square();
-                    },
-                  ),
-                  CalculatorButton(
-                    text: 'ln',
-                    buttonType: ButtonType.operation,
-                    onPressed: () {
-                      ref.read(Calculator.provider.notifier).ln();
-                    },
-                  ),
-                  CalculatorButton(
-                    text: 'n!',
-                    buttonType: ButtonType.operation,
-                    onPressed: () {
-                      ref.read(Calculator.provider.notifier).factorial();
-                    },
-                  ),
-                  CalculatorButton(
-                    text: '1/x',
-                    buttonType: ButtonType.operation,
-                    onPressed: () {
-                      ref.read(Calculator.provider.notifier).reciprocal();
-                    },
-                  ),
-                ].map((e) => Expanded(child: e)).toList(),
-              ),
+              column([
+                operationButton('x²', calculator.square),
+                operationButton('ln', calculator.ln),
+                operationButton('n!', calculator.factorial),
+                operationButton('1/x', calculator.reciprocal),
+              ]),
             if (constraints.maxWidth > breakPoint1)
-              Column(
-                children: <Widget>[
-                  CalculatorButton(
-                    text: '%',
-                    buttonType: ButtonType.operation,
-                    onPressed: ref
-                        .read(Calculator.provider.notifier)
-                        .percentage,
-                  ),
-                  CalculatorButton(
-                    text: '√',
-                    buttonType: ButtonType.operation,
-                    onPressed: () {
-                      ref.read(Calculator.provider.notifier).squareRoot();
-                    },
-                  ),
-                  CalculatorButton(
-                    text: 'log',
-                    buttonType: ButtonType.operation,
-                    onPressed: () {
-                      ref.read(Calculator.provider.notifier).log10();
-                    },
-                  ),
-                  CalculatorButton(
-                    text: 'π',
-                    buttonType: ButtonType.operation,
-                    onPressed: () {
-                      ref.read(Calculator.provider.notifier).submitChar('π');
-                    },
-                  ),
-                ].map((e) => Expanded(child: e)).toList(),
+              column([
+                operationButton('%', calculator.percentage),
+                operationButton('√', calculator.squareRoot),
+                operationButton('log', calculator.log10),
+                operationButton('π', () => calculator.submitChar('π')),
+              ]),
+            for (var columnIndex = 0; columnIndex < 3; columnIndex++)
+              column([
+                for (var rowIndex = 0; rowIndex < 3; rowIndex++)
+                  numberButton((7 - 3 * rowIndex + columnIndex).toString()),
+                if (columnIndex == 0)
+                  operationButton(
+                    decimalSeparator,
+                    () => calculator.submitChar(decimalSeparator),
+                  )
+                else if (columnIndex == 1)
+                  numberButton('0')
+                else
+                  operationButton('=', () => calculator.submitChar('=')),
+              ]),
+            column([
+              CalculatorButton(
+                text: endNumber ? 'AC' : '←',
+                buttonType: ButtonType.clear,
+                onPressed: calculator.adaptiveDeleteClear,
+                onLongPress: calculator.clearAll,
               ),
-            ...List.generate(
-              3,
-              (columnIndex) => Column(
-                children: [
-                  ...List.generate(3, (rowIndex) {
-                    final char = (7 - 3 * rowIndex + columnIndex).toString();
-                    return CalculatorButton(
-                      text: char,
-                      buttonType: ButtonType.number,
-                      onPressed: () {
-                        ref.read(Calculator.provider.notifier).submitChar(char);
-                      },
-                    );
-                  }),
-                  if (columnIndex == 0)
-                    CalculatorButton(
-                      text: decimalSeparator,
-                      buttonType: ButtonType.operation,
-                      onPressed: () {
-                        ref
-                            .read(Calculator.provider.notifier)
-                            .submitChar(decimalSeparator);
-                      },
-                    )
-                  else if (columnIndex == 1)
-                    CalculatorButton(
-                      text: '0',
-                      buttonType: ButtonType.number,
-                      onPressed: () {
-                        ref.read(Calculator.provider.notifier).submitChar('0');
-                      },
-                    )
-                  else if (columnIndex == 2)
-                    CalculatorButton(
-                      text: '=',
-                      buttonType: ButtonType.operation,
-                      onPressed: () {
-                        ref.read(Calculator.provider.notifier).submitChar('=');
-                      },
-                    ),
-                ].map((e) => Expanded(child: e)).toList(),
-              ),
-            ),
-            Column(
-              children: <Widget>[
-                CalculatorButton(
-                  text: ref.watch(endNumberProvider) ? 'AC' : '←',
-                  buttonType: ButtonType.clear,
-                  onPressed: () {
-                    ref
-                        .read(Calculator.provider.notifier)
-                        .adaptiveDeleteClear();
-                  },
-                  onLongPress: () {
-                    ref.read(Calculator.provider.notifier).clearAll();
-                  },
-                ),
-                CalculatorButton(
-                  text: '÷',
-                  buttonType: ButtonType.operation,
-                  onPressed: () {
-                    ref.read(Calculator.provider.notifier).submitChar('/');
-                  },
-                ),
-                CalculatorButton(
-                  text: '×',
-                  buttonType: ButtonType.operation,
-                  onPressed: () {
-                    ref.read(Calculator.provider.notifier).submitChar('*');
-                  },
-                ),
-                CalculatorButton(
-                  text: '−',
-                  buttonType: ButtonType.operation,
-                  onPressed: () {
-                    ref.read(Calculator.provider.notifier).submitChar('-');
-                  },
-                ),
-                CalculatorButton(
-                  text: '+',
-                  buttonType: ButtonType.operation,
-                  onPressed: () {
-                    ref.read(Calculator.provider.notifier).submitChar('+');
-                  },
-                ),
-              ].map((e) => Expanded(child: e)).toList(),
-            ),
+              operationButton('÷', () => calculator.submitChar('/')),
+              operationButton('×', () => calculator.submitChar('*')),
+              operationButton('−', () => calculator.submitChar('-')),
+              operationButton('+', () => calculator.submitChar('+')),
+            ]),
           ].map((e) => Expanded(child: e)).toList(),
         ),
       ),

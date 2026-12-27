@@ -25,6 +25,7 @@ jobs:
           - 'packages/**'
           - 'test/**'
           - 'pubspec.yaml'
+          - '.github/workflows/tests.yml'
 
   integration_testing:
     needs: changes
@@ -59,6 +60,9 @@ jobs:
 
     - name: Run tests
       run: flutter test
+
+    - name: Run package tests
+      run: melos run test
 
     - name: Run large display integration testing
       run: |

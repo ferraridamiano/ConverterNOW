@@ -3,6 +3,7 @@ import 'package:converterpro/app_router.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:converterpro/models/settings.dart';
+import 'package:converterpro/styles/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,129 +31,135 @@ void main() async {
   runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends ConsumerWidget {
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return DynamicColorBuilder(
-      builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
-        if (lightDynamic != null) {
-          WidgetsBinding.instance.addPostFrameCallback(
-            (_) => ref.read(deviceAccentColorProvider.notifier).state =
-                lightDynamic.primary,
-          );
+      builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) =>
+          _DeviceAccentColorSync(
+            lightDynamic: lightDynamic,
+            child: const _AppContent(),
+          ),
+    );
+  }
+}
+
+/// Propagates the device dynamic accent color to
+/// [deviceAccentColorProvider] only when it changes, after the frame.
+class _DeviceAccentColorSync extends ConsumerStatefulWidget {
+  const _DeviceAccentColorSync({
+    required this.lightDynamic,
+    required this.child,
+  });
+
+  final ColorScheme? lightDynamic;
+  final Widget child;
+
+  @override
+  ConsumerState<_DeviceAccentColorSync> createState() =>
+      _DeviceAccentColorSyncState();
+}
+
+class _DeviceAccentColorSyncState
+    extends ConsumerState<_DeviceAccentColorSync> {
+  @override
+  void initState() {
+    super.initState();
+    _updateAccentColor();
+  }
+
+  @override
+  void didUpdateWidget(covariant _DeviceAccentColorSync oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.lightDynamic?.primary != widget.lightDynamic?.primary) {
+      _updateAccentColor();
+    }
+  }
+
+  void _updateAccentColor() {
+    final color = widget.lightDynamic?.primary;
+    if (color == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(deviceAccentColorProvider.notifier).state = color;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _AppContent extends ConsumerWidget {
+  const _AppContent();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lightTheme = ref.watch(lightThemeProvider);
+    final darkTheme = ref.watch(darkThemeProvider);
+    final themeMode = ThemeMode
+        .values[ref.watch(themeModeProvider).value ?? ThemeMode.system.index];
+    final appLocale = ref.watch(actualLocaleProvider);
+    final appRouter = ref.read(routerProvider);
+    final scale = (ref.watch(uiScaleProvider).value ?? 100) / 100;
+
+    return MaterialApp.router(
+      routeInformationProvider: appRouter.routeInformationProvider,
+      routeInformationParser: appRouter.routeInformationParser,
+      routerDelegate: appRouter.routerDelegate,
+      debugShowCheckedModeBanner: false,
+      title: 'Converter NOW',
+      themeMode: themeMode,
+      theme: lightTheme,
+      darkTheme: darkTheme,
+      supportedLocales: mapLocale.keys,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      locale: appLocale,
+      builder: (context, child) {
+        if (!kIsWeb &&
+            !Platform.isLinux &&
+            !Platform.isWindows &&
+            !Platform.isMacOS) {
+          return child ?? const SizedBox();
         }
-
-        return Consumer(
-          builder: (context, ref, child) {
-            final colorTheme = ref.watch(actualColorThemeProvider);
-            ThemeData lightTheme = ThemeData(
-              colorScheme: ColorScheme.fromSeed(seedColor: colorTheme),
-            );
-            ThemeData darkTheme = ThemeData(
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: colorTheme,
-                brightness: Brightness.dark,
+        final mq = MediaQuery.of(context);
+        // Lay out the app as if the window were smaller, then scale it
+        // back up to fill the real window. This zooms the whole UI
+        // (text, icons, spacing, dialogs) and lets the responsive
+        // breakpoints react as if the screen were smaller.
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final virtualSize = constraints.biggest / scale;
+            return MediaQuery(
+              data: mq.copyWith(
+                size: virtualSize,
+                padding: mq.padding / scale,
+                viewInsets: mq.viewInsets / scale,
+                viewPadding: mq.viewPadding / scale,
               ),
-              brightness: Brightness.dark,
-            );
-            ThemeData amoledTheme = darkTheme.copyWith(
-              scaffoldBackgroundColor: Colors.black,
-              drawerTheme: const DrawerThemeData(backgroundColor: Colors.black),
-              appBarTheme: const AppBarTheme(backgroundColor: Colors.black),
-              bottomAppBarTheme: const BottomAppBarThemeData(
-                color: Colors.black,
-              ),
-            );
-
-            final pageTransitionsTheme = PageTransitionsTheme(
-              builders:
-                  Map<TargetPlatform, PageTransitionsBuilder>.fromIterable(
-                    TargetPlatform.values,
-                    value: (e) => e == TargetPlatform.android
-                        ? const PredictiveBackFullscreenPageTransitionsBuilder()
-                        : const FadeForwardsPageTransitionsBuilder(),
+              // OverflowBox relaxes the tight window constraints so the
+              // child can be laid out at the virtual size; Transform
+              // then scales it back to fill the window exactly.
+              child: OverflowBox(
+                alignment: Alignment.topLeft,
+                minWidth: virtualSize.width,
+                maxWidth: virtualSize.width,
+                minHeight: virtualSize.height,
+                maxHeight: virtualSize.height,
+                child: Transform.scale(
+                  scale: scale,
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: virtualSize.width,
+                    height: virtualSize.height,
+                    child: child ?? const SizedBox(),
                   ),
-            );
-            lightTheme = lightTheme.copyWith(
-              pageTransitionsTheme: pageTransitionsTheme,
-            );
-            darkTheme = darkTheme.copyWith(
-              pageTransitionsTheme: pageTransitionsTheme,
-            );
-            amoledTheme = amoledTheme.copyWith(
-              pageTransitionsTheme: pageTransitionsTheme,
-            );
-            final ThemeMode themeMode =
-                ThemeMode.values[ref.watch(themeModeProvider).value ??
-                    ThemeMode.system.index];
-            final appLocale = ref.watch(actualLocaleProvider);
-            final appRouter = ref.read(routerProvider);
-
-            return MaterialApp.router(
-              routeInformationProvider: appRouter.routeInformationProvider,
-              routeInformationParser: appRouter.routeInformationParser,
-              routerDelegate: appRouter.routerDelegate,
-              debugShowCheckedModeBanner: false,
-              title: 'Converter NOW',
-              themeMode: themeMode,
-              theme: lightTheme,
-              darkTheme: (ref.watch(isPureDarkProvider).value ?? false)
-                  ? amoledTheme
-                  : darkTheme,
-              supportedLocales: mapLocale.keys,
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                ...GlobalMaterialLocalizations.delegates,
-              ],
-              locale: appLocale,
-              builder: (context, child) {
-                if (!kIsWeb &&
-                    !Platform.isLinux &&
-                    !Platform.isWindows &&
-                    !Platform.isMacOS) {
-                  return child ?? const SizedBox();
-                }
-                final scale = (ref.watch(uiScaleProvider).value ?? 100) / 100;
-                final mq = MediaQuery.of(context);
-                // Lay out the app as if the window were smaller, then scale it
-                // back up to fill the real window. This zooms the whole UI
-                // (text, icons, spacing, dialogs) and lets the responsive
-                // breakpoints react as if the screen were smaller.
-                return LayoutBuilder(
-                  builder: (context, constraints) {
-                    final virtualSize = constraints.biggest / scale;
-                    return MediaQuery(
-                      data: mq.copyWith(
-                        size: virtualSize,
-                        padding: mq.padding / scale,
-                        viewInsets: mq.viewInsets / scale,
-                        viewPadding: mq.viewPadding / scale,
-                      ),
-                      // OverflowBox relaxes the tight window constraints so the
-                      // child can be laid out at the virtual size; Transform
-                      // then scales it back to fill the window exactly.
-                      child: OverflowBox(
-                        alignment: Alignment.topLeft,
-                        minWidth: virtualSize.width,
-                        maxWidth: virtualSize.width,
-                        minHeight: virtualSize.height,
-                        maxHeight: virtualSize.height,
-                        child: Transform.scale(
-                          scale: scale,
-                          alignment: Alignment.topLeft,
-                          child: SizedBox(
-                            width: virtualSize.width,
-                            height: virtualSize.height,
-                            child: child ?? const SizedBox(),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
+                ),
+              ),
             );
           },
         );
