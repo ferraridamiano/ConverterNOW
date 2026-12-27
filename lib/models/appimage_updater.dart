@@ -237,7 +237,7 @@ class AppImageUpdater extends Notifier<AppImageUpdateState> {
     state = const AppImageUpdateState(status: AppImageUpdateStatus.checking);
 
     final revokeInternet =
-        await ref.read(revokeInternetProvider.future) ?? false;
+        await ref.read(revokeInternetProvider.future);
     if (revokeInternet) {
       state = const AppImageUpdateState(
         status: AppImageUpdateStatus.error,

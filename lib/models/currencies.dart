@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:converterpro/models/default_exchange_rates.g.dart' as generated;
 import 'package:converterpro/models/exchange_rate_sources.dart';
+import 'package:converterpro/models/preferences_store.dart';
 import 'package:converterpro/models/settings.dart';
 import 'package:converterpro/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'http_client.dart' if (dart.library.io) 'http_client_io.dart';
 
 class Currencies {
@@ -69,32 +69,35 @@ class CurrenciesNotifier extends AsyncNotifier<Currencies> {
     CurrenciesNotifier.new,
   );
 
+  static const _ratesKey = 'currenciesRates';
+  static const _lastUpdateKey = 'lastUpdateCurrencies';
+
   @override
   Future<Currencies> build() async {
-    final pref = await ref.read(sharedPref.future);
+    final store = await ref.read(preferencesStoreProvider.future);
 
     final String now = DateFormat("yyyy-MM-dd").format(DateTime.now());
     // Let's search before if we already have downloaded the exchange rates
-    final String? lastUpdate = pref.getString("lastUpdateCurrencies");
+    final String? lastUpdate = store.get<String>(_lastUpdateKey);
     // if I have never updated the conversions or if I have updated before today
     // I have to update
     if (!(ref.read(revokeInternetProvider).value ?? false) &&
         (lastUpdate == null || lastUpdate != now)) {
-      return _downloadCurrencies(pref);
+      return _downloadCurrencies(store);
     }
     // If I already have the data of today I just use it, no need of read them
     // from the web
-    return _readSavedCurrencies(pref);
+    return _readSavedCurrencies(store);
   }
 
   Future<void> forceCurrenciesDownload() async {
-    final pref = await ref.read(sharedPref.future);
-    state = AsyncData(await _downloadCurrencies(pref));
+    final store = await ref.read(preferencesStoreProvider.future);
+    state = AsyncData(await _downloadCurrencies(store));
   }
 
-  Currencies _readSavedCurrencies(SharedPreferencesWithCache pref) {
-    final String? lastUpdate = pref.getString('lastUpdateCurrencies');
-    final String? currenciesRead = pref.getString('currenciesRates');
+  Currencies _readSavedCurrencies(PreferencesStore store) {
+    final String? lastUpdate = store.get<String>(_lastUpdateKey);
+    final String? currenciesRead = store.get<String>(_ratesKey);
     if (currenciesRead != null) {
       return Currencies.fromJson(
         currenciesRead,
@@ -106,16 +109,14 @@ class CurrenciesNotifier extends AsyncNotifier<Currencies> {
   /// Updates the exchange rates with the latest values. The ECB rates are
   /// required; the IMF rates are optional and, if unavailable, the previously
   /// saved values are kept. Each download is retried once after a second.
-  Future<Currencies> _downloadCurrencies(
-    SharedPreferencesWithCache pref,
-  ) async {
+  Future<Currencies> _downloadCurrencies(PreferencesStore store) async {
     final httpClient = createHttpClient();
     try {
       final Map<String, double> ecbRates;
       try {
         ecbRates = await _withRetry(() => fetchEcbRates(httpClient));
       } catch (e) {
-        return _readSavedCurrencies(pref).copyWith(downloadError: e);
+        return _readSavedCurrencies(store).copyWith(downloadError: e);
       }
 
       Object? imfError;
@@ -136,12 +137,12 @@ class CurrenciesNotifier extends AsyncNotifier<Currencies> {
 
       final lastUpdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
       final exchangeRates = <String, double>{
-        ..._readSavedCurrencies(pref).exchangeRates,
+        ..._readSavedCurrencies(store).exchangeRates,
         ...ecbRates,
         ...imfRates,
       };
-      await pref.setString('currenciesRates', jsonEncode(exchangeRates));
-      await pref.setString('lastUpdateCurrencies', lastUpdate);
+      await store.set(_ratesKey, jsonEncode(exchangeRates));
+      await store.set(_lastUpdateKey, lastUpdate);
       return Currencies(
         exchangeRates: exchangeRates,
         lastUpdate: lastUpdate,

@@ -10,9 +10,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:pub_semver/pub_semver.dart';
 
-class _FakeRevokeInternet extends SettingsNotifier<bool?> {
+class _FakeRevokeInternet extends SettingsNotifier<bool> {
+  _FakeRevokeInternet() : super(revokeInternetSetting);
+
   @override
-  Future<bool?> build() async => false;
+  Future<bool> build() async => false;
 }
 
 Map<String, dynamic> _releaseJson({String tag = 'v4.8.0'}) => {

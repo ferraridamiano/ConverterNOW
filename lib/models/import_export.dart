@@ -4,6 +4,7 @@ import 'package:converterpro/data/default_order.dart';
 import 'package:converterpro/models/currencies.dart';
 import 'package:converterpro/models/hide_units.dart';
 import 'package:converterpro/models/order.dart';
+import 'package:converterpro/models/preferences_store.dart';
 import 'package:converterpro/models/settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,22 +14,6 @@ class ImportExportNotifier extends Notifier<void> {
     ImportExportNotifier.new,
   );
 
-  // List of simple settings providers to iterate over.
-  // Using dynamic to allow mixed generic types.
-  static final List<dynamic> _simpleSettingsProviders = [
-    significantFiguresProvider,
-    removeTrailingZerosProvider,
-    thousandsSeparatorProvider,
-    isPureDarkProvider,
-    uiScaleProvider,
-    propertySelectionOnStartupProvider,
-    revokeInternetProvider,
-    useDeviceColorProvider,
-    colorThemeProvider,
-    themeModeProvider,
-    languageTagProvider,
-  ];
-
   @override
   void build() {}
 
@@ -37,12 +22,11 @@ class ImportExportNotifier extends Notifier<void> {
     final Map<String, dynamic> exportData = {};
 
     // 1. Simple settings
-    for (final provider in _simpleSettingsProviders) {
-      final notifier = ref.read(provider.notifier);
-      final key = notifier.prefKey as String;
-      final value = await ref.read(provider.future);
-      if (value != notifier.defaultValue) {
-        exportData[key] = value;
+    for (final setting in settingsRegistry) {
+      if (!setting.includeInBackup) continue;
+      final value = await setting.read(ref);
+      if (!setting.isDefault(value)) {
+        exportData[setting.key] = value;
       }
     }
 
@@ -94,19 +78,16 @@ class ImportExportNotifier extends Notifier<void> {
       final Map<String, dynamic> importData = jsonDecode(jsonString);
 
       // 1. Simple settings
-      for (final provider in _simpleSettingsProviders) {
-        final notifier = ref.read(provider.notifier);
-        final key = notifier.prefKey as String;
+      for (final setting in settingsRegistry) {
+        if (!setting.includeInBackup) continue;
+        if (!importData.containsKey(setting.key)) continue;
 
-        if (importData.containsKey(key)) {
-          final value = importData[key];
-          try {
-            if (!notifier.set(value)) {
-              keysError.add(key);
-            }
-          } catch (e) {
-            keysError.add(key);
+        try {
+          if (!setting.set(ref, importData[setting.key])) {
+            keysError.add(setting.key);
           }
+        } catch (e) {
+          keysError.add(setting.key);
         }
       }
 
@@ -211,17 +192,19 @@ class ImportExportNotifier extends Notifier<void> {
     return (importError, keysError);
   }
 
-  void deleteSettings() {
-    ref.read(sharedPref.future).then((pref) async {
-      await pref.clear();
-      for (final provider in _simpleSettingsProviders) {
-        ref.invalidate(provider);
+  Future<void> deleteSettings() async {
+    try {
+      final store = await ref.read(preferencesStoreProvider.future);
+      await store.clear();
+      for (final setting in settingsRegistry) {
+        setting.invalidate(ref);
       }
-      ref.invalidate(donationBannerDismissedUntilProvider);
       ref.invalidate(PropertiesOrderNotifier.provider);
       ref.invalidate(UnitsOrderNotifier.provider);
       ref.invalidate(HiddenUnitsNotifier.provider);
       ref.invalidate(CurrenciesNotifier.provider);
-    });
+    } catch (error) {
+      debugPrint('Failed to clear settings: $error');
+    }
   }
 }

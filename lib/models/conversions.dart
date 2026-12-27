@@ -29,8 +29,9 @@ class ConversionsNotifier
     // separator setting is toggled.
     final decimalSeparator = ref.watch(decimalSeparatorProvider);
     final groupingSeparator = ref.watch(groupingSeparatorProvider);
-    final thousandsSeparator =
-        await ref.watch(thousandsSeparatorProvider.future) ?? true;
+    final thousandsSeparator = await ref.watch(
+      thousandsSeparatorProvider.future,
+    );
     final bool formattingChanged =
         decimalSeparator != _lastSeparator ||
         groupingSeparator != _lastGroupingSeparator ||

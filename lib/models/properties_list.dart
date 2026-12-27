@@ -74,12 +74,12 @@ const Map<String, String> _currenciesSymbols = {
 final propertiesMapProvider = FutureProvider<Map<PROPERTYX, Property>>((
   ref,
 ) async {
-  final removeTrailingZeros = (await ref.watch(
+  final removeTrailingZeros = await ref.watch(
     removeTrailingZerosProvider.future,
-  ))!;
-  final significantFigures = (await ref.watch(
+  );
+  final significantFigures = await ref.watch(
     significantFiguresProvider.future,
-  ))!;
+  );
   final decimalSeparator = ref.watch(decimalSeparatorProvider);
   return {
     PROPERTYX.length: Length(

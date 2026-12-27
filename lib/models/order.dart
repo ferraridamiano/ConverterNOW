@@ -1,5 +1,6 @@
+import 'dart:async';
 import 'package:converterpro/data/default_order.dart';
-import 'package:converterpro/models/settings.dart';
+import 'package:converterpro/models/preferences_store.dart';
 import 'package:converterpro/utils/utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,11 +12,13 @@ class PropertiesOrderNotifier extends AsyncNotifier<List<PROPERTYX>> {
       );
 
   static const storeKey = 'propertiesOrder';
+  late PreferencesStore _store;
 
   @override
   Future<List<PROPERTYX>> build() async {
-    final prefs = await ref.read(sharedPref.future);
-    final List<String>? storedList = prefs.getStringList(storeKey);
+    final store = await ref.read(preferencesStoreProvider.future);
+    _store = store;
+    final List<String>? storedList = store.getStringList(storeKey);
     if (storedList != null) {
       final propertiesOrder = normalizeStoredOrder(
         stored: storedList,
@@ -25,7 +28,7 @@ class PropertiesOrderNotifier extends AsyncNotifier<List<PROPERTYX>> {
       );
       // Repair duplicated, unknown or missing entries.
       if (!listEquals(_toStorableString(propertiesOrder), storedList)) {
-        await prefs.setStringList(storeKey, _toStorableString(propertiesOrder));
+        await store.setStringList(storeKey, _toStorableString(propertiesOrder));
       }
       return propertiesOrder;
     }
@@ -55,21 +58,15 @@ class PropertiesOrderNotifier extends AsyncNotifier<List<PROPERTYX>> {
     return true;
   }
 
-  /// Serializes the writes so that rapid reorders cannot persist an older order
-  /// after a newer one.
-  Future<void> _pendingWrite = Future<void>.value();
-
   void _storeOrder(List<PROPERTYX> propertiesOrder) {
-    final prefsFuture = ref.read(sharedPref.future);
-    _pendingWrite = _pendingWrite.then((_) async {
-      final prefs = await prefsFuture;
-      // If it is the default order, do not save it
-      if (listEquals(propertiesOrder, defaultPropertiesOrder)) {
-        await prefs.remove(storeKey);
-      } else {
-        await prefs.setStringList(storeKey, _toStorableString(propertiesOrder));
-      }
-    });
+    // If it is the default order, do not save it
+    if (listEquals(propertiesOrder, defaultPropertiesOrder)) {
+      unawaited(_store.remove(storeKey));
+    } else {
+      unawaited(
+        _store.setStringList(storeKey, _toStorableString(propertiesOrder)),
+      );
+    }
   }
 
   List<String> _toStorableString(List<PROPERTYX> listToConvert) => listToConvert
@@ -111,15 +108,17 @@ class UnitsOrderNotifier extends AsyncNotifier<Map<PROPERTYX, List>> {
       AsyncNotifierProvider<UnitsOrderNotifier, Map<PROPERTYX, List>>(
         UnitsOrderNotifier.new,
       );
+  late PreferencesStore _store;
 
   @override
   Future<Map<PROPERTYX, List>> build() async {
-    var prefs = await ref.read(sharedPref.future);
+    final store = await ref.read(preferencesStoreProvider.future);
+    _store = store;
 
     final Map<PROPERTYX, List> newState = {};
 
     for (final property in defaultPropertiesOrder) {
-      final storedList = prefs.getStringList(storeKey(property));
+      final storedList = store.getStringList(storeKey(property));
       final defaultOrder = defaultUnitsOrder[property]!;
       if (storedList == null) {
         newState[property] = defaultOrder;
@@ -131,7 +130,7 @@ class UnitsOrderNotifier extends AsyncNotifier<Map<PROPERTYX, List>> {
         );
         // Repair duplicated, unknown or missing entries.
         if (!listEquals(_toStorableString(storedOrder), storedList)) {
-          await prefs.setStringList(
+          await store.setStringList(
             storeKey(property),
             _toStorableString(storedOrder),
           );
@@ -211,20 +210,14 @@ class UnitsOrderNotifier extends AsyncNotifier<Map<PROPERTYX, List>> {
     return true;
   }
 
-  /// Serializes the writes so that rapid reorders cannot persist an older order
-  /// after a newer one.
-  Future<void> _pendingWrite = Future<void>.value();
-
   void _storeOrder(List order, PROPERTYX property) {
-    final prefsFuture = ref.read(sharedPref.future);
-    _pendingWrite = _pendingWrite.then((_) async {
-      final prefs = await prefsFuture;
-      if (listEquals(order, defaultUnitsOrder[property])) {
-        await prefs.remove(storeKey(property));
-      } else {
-        await prefs.setStringList(storeKey(property), _toStorableString(order));
-      }
-    });
+    if (listEquals(order, defaultUnitsOrder[property])) {
+      unawaited(_store.remove(storeKey(property)));
+    } else {
+      unawaited(
+        _store.setStringList(storeKey(property), _toStorableString(order)),
+      );
+    }
   }
 
   String storeKey(PROPERTYX property) =>
