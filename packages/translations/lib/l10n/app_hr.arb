@@ -60,10 +60,7 @@
   "useDeviceColor": "Koristi boje uređaja",
   "pickColor": "Odaberi boju",
   "themeColor": "Boja teme",
-  "uiScale": "UI scale",
-  "@uiScale": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "uiScale": "Veličina sučelja",
   "appearance": "Izgled",
   "conversions": "Konverzije",
   "findOutMore": "Saznaj više",
@@ -82,122 +79,35 @@
   "hiddenUnits": "Skrivene jedinice",
   "selectAll": "Označi sve",
   "unselectAll": "Odznači sve",
-  "backupAndRestore": "Backup & restore",
-  "@backupAndRestore": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "exportSettings": "Export settings",
-  "@exportSettings": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "importSettings": "Import settings",
-  "@importSettings": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "clearSettings": "Clear all settings",
-  "@clearSettings": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "exportSuccess": "Settings exported successfully",
-  "@exportSuccess": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "importSuccess": "Settings imported successfully",
-  "@importSuccess": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "problemImportFile": "There was a problem importing the file",
-  "@problemImportFile": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "relatedSettings": "Related settings",
-  "@relatedSettings": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "reason": "Reason",
-  "@reason": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "importError": "Import error",
-  "@importError": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "confirmationClear": "Are you sure you want to clear all settings? This action cannot be undone.",
-  "@confirmationClear": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "cancel": "Cancel",
-  "@cancel": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "checkForUpdates": "Check for updates",
-  "@checkForUpdates": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "checkingForUpdates": "Checking for updates…",
-  "@checkingForUpdates": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "appUpToDate": "You are using the latest version",
-  "@appUpToDate": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "updateAvailable": "Update available",
-  "@updateAvailable": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "downloadUpdate": "Download update",
-  "@downloadUpdate": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "downloadingUpdate": "Downloading update…",
-  "@downloadingUpdate": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "restartToUpdate": "Restart to update",
-  "@restartToUpdate": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "updateReadyToRestart": "The update has been downloaded. Restart the app to complete the installation.",
-  "@updateReadyToRestart": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "updateFailed": "Update failed",
-  "@updateFailed": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "updateInternetDisabled": "Internet access is disabled in the settings.",
-  "@updateInternetDisabled": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "updateNetworkError": "Could not reach GitHub. Check your internet connection.",
-  "@updateNetworkError": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "updateNoAssetError": "No compatible update was found for this system.",
-  "@updateNoAssetError": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "updateVerificationError": "The downloaded update could not be verified.",
-  "@updateVerificationError": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "updateNotWritableError": "Cannot write to the folder containing the AppImage. Open the release page to update manually.",
-  "@updateNotWritableError": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "updateInstallError": "The update could not be installed. Open the release page to update manually.",
-  "@updateInstallError": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "openReleasePage": "Open release page",
-  "@openReleasePage": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "releaseNotes": "Release notes",
-  "@releaseNotes": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "backupAndRestore": "Sigurnosna kopija i obnavljanje",
+  "exportSettings": "Postavke izvoza",
+  "importSettings": "Postavke uvoza",
+  "clearSettings": "Izbriši sve postavke",
+  "exportSuccess": "Postavke su uspješno izvezene",
+  "importSuccess": "Postavke su uspješno uvezene",
+  "problemImportFile": "Dogodio se problem prilikom uvoza datoteke",
+  "relatedSettings": "Povezane postavke",
+  "reason": "Razlog",
+  "importError": "Greška pri uvozu",
+  "confirmationClear": "Stvarno želiš izbrisati sve postavke? Ta se radnja ne može poništiti.",
+  "cancel": "Odustani",
+  "checkForUpdates": "Traži nove verzije",
+  "checkingForUpdates": "Traženje novih verzija …",
+  "appUpToDate": "Koristiš najnoviju verziju",
+  "updateAvailable": "Dostupna je nova verzija",
+  "downloadUpdate": "Preuzmi novu verziju",
+  "downloadingUpdate": "Preuzimanje nove verzije …",
+  "restartToUpdate": "Pokreni ponovo za aktuliziranje",
+  "updateReadyToRestart": "Nova verzija je preuzeta. Pokreni aplikaciju ponovo za završavanje instalacije.",
+  "updateFailed": "Aktualiziranje neuspjelo",
+  "updateInternetDisabled": "Pristup internetu je deaktiviran u postavkama.",
+  "updateNetworkError": "Pristup GitHubu neuspio. Provjeri svoju vezu s internetom.",
+  "updateNoAssetError": "Za ovaj sustav nije pronađena nijedna nova verzija.",
+  "updateVerificationError": "Nije bilo moguće potvrditi preuzetu novu verziju.",
+  "updateNotWritableError": "Nije moguće pisati u mapu koja sadrži AppImage. Otvori stranicu izdanja za ručno aktualiziranje aplikacije.",
+  "updateInstallError": "Nije bilo moguće instalirati novu verziju. Otvori stranicu izdanja za ručno aktualiziranje aplikacije.",
+  "openReleasePage": "Otvori stranicu izdanja",
+  "releaseNotes": "Napomene o izdanju",
 
   "length": "Duljina",
   "area": "Površina",
@@ -237,7 +147,7 @@
   "lightYears": "Svjetlosna godina",
   "parsec": "Parsek",
   "mils": "Tisućinka inča",
-  "feetUsSurvey": "Stopa (US survey)",
+  "feetUsSurvey": "Stopa (američka anketa)",
 
   "squareMeters": "Kvadratni metar",
   "squareCentimeters": "Kvadratni centimetar",
@@ -279,42 +189,24 @@
   "tablespoonUs": "Američka žlica",
   "tablespoonAustralian": "Australska žlica",
   "cups": "Šalica",
-  "metricCup": "Metric cup",
-  "@metricCup": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "britishCup": "British cup",
-  "@britishCup": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "usBarrel": "US barrel",
-  "@usBarrel": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "cubicYard": "Cubic yard",
-  "@cubicYard": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "metricCup": "Metrična šalica",
+  "britishCup": "Britanska šalica",
+  "usBarrel": "Američka bačva",
+  "cubicYard": "Kubični jard",
   "cubicCentimeters": "Kubični centimetar",
   "cubicFeet": "Kubična stopa",
   "cubicInches": "Kubični inč",
   "cubicMillimeters": "Kubični milimetar",
   "imperialFluidOunces": "Imperijalna unca tekućine",
   "usFluidOunces": "Američka unca tekućine",
-  "imperialGill": "Imperijalni gill",
-  "usGill": "Američki gill",
+  "imperialGill": "Imperijalni gil",
+  "usGill": "Američki gil",
   "usQuarts": "Četvrtina američkog galona",
   "microliters": "Mikrolitar",
   "deciliters": "Decilitar",
   "centiliters": "Centilitar",
-  "teaspoonsUs": "Teaspoons US",
-  "@teaspoonsUs": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "teaspoonsMetric": "Metric teaspoons",
-  "@teaspoonsMetric": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "teaspoonsUs": "Američke žličice",
+  "teaspoonsMetric": "Metričke žličice",
 
   "seconds": "Sekunda",
   "deciseconds": "Desetinka sekunde",
@@ -326,11 +218,8 @@
   "hours": "Sat",
   "days": "Dan",
   "weeks": "Tjedan",
-  "years": "Godina (365)",
-  "averageMonth": "Average month",
-  "@averageMonth": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "years": "Godina",
+  "averageMonth": "Prosječni mjesec",
   "lustrum": "Lustrum",
   "decades": "Desetljeće",
   "centuries": "Stoljeće",
@@ -350,18 +239,9 @@
   "knots": "Čvor",
   "feetSecond": "Stopa u sekundi",
   "minutesPerKilometer": "Minuta po kilometru",
-  "minutesPerMile": "Minutes per mile",
-  "@minutesPerMile": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "speedOfLight": "Speed of light",
-  "speedOfSound": "Speed of sound",
-  "@speedOfSound": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "@speedOfLight": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "minutesPerMile": "Minuta po milji",
+  "speedOfLight": "Svjetlosna brzina",
+  "speedOfSound": "Brzina zvuka",
 
   "grams": "Gram",
   "ettograms": "Etogram",
@@ -374,17 +254,11 @@
   "uma": "Atomska jedinica mase",
   "carats": "Karat",
   "centigrams": "Centigram",
-  "pennyweights": "Pennyweights",
+  "pennyweights": "Penivejt",
   "troyOunces": "Troy unca",
-  "stones": "Stones",
-  "shortTon": "Short ton",
-  "@shortTon": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "longTon": "Long ton",
-  "@longTon": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "stones": "Kamen",
+  "shortTon": "Kratka (američka) tona",
+  "longTon": "Duga (engleska) tona",
 
   "pascal": "Paskal",
   "atmosphere": "Atmosfera",
@@ -406,14 +280,8 @@
   "footPound": "Funta po stopi",
   "kilocalories": "Kilokalorija",
   "kilojoules": "Kilodžul",
-  "watthour": "Watt hour",
-  "@watthour": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "britishThermalUnit": "British thermal unit",
-  "@britishThermalUnit": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "watthour": "Vat-sat",
+  "britishThermalUnit": "Britanska toplinska jedinica",
 
   "degree": "Stupanj",
   "minutesDegree": "Minuta",
@@ -454,105 +322,30 @@
   "twd": "Novotajvanski dolar",
   "mad": "Marokanski dirham",
   "aed": "UAE dirham",
-  "@aed": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "ars": "Argentine peso",
-  "@ars": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "bdt": "Bangladeshi taka",
-  "@bdt": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "bhd": "Bahraini dinar",
-  "@bhd": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "bnd": "Brunei dollar",
-  "@bnd": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "bwp": "Botswana pula",
-  "@bwp": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "clp": "Chilean peso",
-  "@clp": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "gel": "Georgian lari",
-  "@gel": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "jod": "Jordanian dinar",
-  "@jod": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "kes": "Kenyan shilling",
-  "@kes": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "kwd": "Kuwaiti dinar",
-  "@kwd": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "kzt": "Kazakhstani tenge",
-  "@kzt": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "mnt": "Mongolian tugrik",
-  "@mnt": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "mur": "Mauritian rupee",
-  "@mur": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "ngn": "Nigerian naira",
-  "@ngn": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "omr": "Omani rial",
-  "@omr": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "pen": "Peruvian sol",
-  "@pen": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "pkr": "Pakistani rupee",
-  "@pkr": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "qar": "Qatari riyal",
-  "@qar": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "rsd": "Serbian dinar",
-  "@rsd": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "sar": "Saudi riyal",
-  "@sar": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "ttd": "Trinidad and Tobago dollar",
-  "@ttd": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "uah": "Ukrainian hryvnia",
-  "@uah": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "uyu": "Uruguayan peso",
-  "@uyu": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
-  "zmw": "Zambian kwacha",
-  "@zmw": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "ars": "Argentinski peso",
+  "bdt": "Bangladeški taka",
+  "bhd": "Bahrainijski dinar",
+  "bnd": "Bruneijski dolar",
+  "bwp": "Botsvanska pula",
+  "clp": "Čileanski peso",
+  "gel": "Gruzijski lari",
+  "jod": "Jordanski dinar",
+  "kes": "Kenijski šiling",
+  "kwd": "Kuvajtski dinar",
+  "kzt": "Kazahstanski tenge",
+  "mnt": "Mongolski tugrik",
+  "mur": "Mauricijska rupija",
+  "ngn": "Nigerijski naira",
+  "omr": "Omanski rijal",
+  "pen": "Peruanski sol",
+  "pkr": "Pakistanska rupija",
+  "qar": "Katarski rial",
+  "rsd": "Srpski dinar",
+  "sar": "Saudijski rijal",
+  "ttd": "Trininadtobaški dolar",
+  "uah": "Ukrajinska hrivnja",
+  "uyu": "Urugvajski pezo",
+  "zmw": "Zambijska kvača",
 
   "euChina": "EU i kina",
   "ukIndiaChild": "UK i indija – djeca",
@@ -582,19 +375,13 @@
   "poundForceFeet": "Funta-sila stopa",
   "kilogramForceMeter": "Kilogram-sila metar",
   "poundalMeter": "Poundal metar",
-  "poundForceInch": "Pound-force inch",
-  "@poundForceInch": {
-    "description": "Not yet translated. Once done, remove this comment."
-  },
+  "poundForceInch": "Funta-sila po inču",
 
   "kilometersLiter": "Kilometar na litru",
   "liters100km": "Litra na 100 km",
   "milesUsGallon": "Milja na američki galon",
   "milesImperialGallon": "Milja na imperijalni galon",
-  "milesPerLiter": "Miles per liter",
-  "@milesPerLiter": {
-    "description": "Not yet translated. Once done, remove this comment"
-  },
+  "milesPerLiter": "Milja po litri",
 
   "decimal": "Decimalni",
   "hexadecimal": "Heksadecimalni",
@@ -604,29 +391,11 @@
   "bit": "Bit",
   "nibble": "Nibble",
   "kilobit": "Kilobit",
-  "@kilobit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "megabit": "Megabit",
-  "@megabit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "gigabit": "Gigabit",
-  "@gigabit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "terabit": "Terabit",
-  "@terabit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "petabit": "Petabit",
-  "@petabit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "exabit": "Eksabit",
-  "@exabit": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "kibibit": "Kibibit",
   "mebibit": "Mebibit",
   "gibibit": "Gibibit",
@@ -635,29 +404,11 @@
   "exbibit": "Eksbibit",
   "byte": "Bajt",
   "kilobyte": "Kilobajt",
-  "@kilobyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "megabyte": "Megabajt",
-  "@megabyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "gigabyte": "Gigabajt",
-  "@gigabyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "terabyte": "Terabajt",
-  "@terabyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "petabyte": "Petabajt",
-  "@petabyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "exabyte": "Eksabajt",
-  "@exabyte": {
-    "description": "Revise this translation to also include the 'decimal' part"
-  },
   "kibibyte": "Kibibajt",
   "mebibyte": "Mebibajt",
   "gibibyte": "Gibibajt",
