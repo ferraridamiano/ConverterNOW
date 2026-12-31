@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:translations/app_localizations.dart';
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:handy_window/handy_window.dart';
 
 void main() async {
   LicenseRegistry.addLicense(() async* {
@@ -131,7 +132,7 @@ class _AppContent extends ConsumerWidget {
         // back up to fill the real window. This zooms the whole UI
         // (text, icons, spacing, dialogs) and lets the responsive
         // breakpoints react as if the screen were smaller.
-        return LayoutBuilder(
+        final content = LayoutBuilder(
           builder: (context, constraints) {
             final virtualSize = constraints.biggest / scale;
             return MediaQuery(
@@ -163,6 +164,9 @@ class _AppContent extends ConsumerWidget {
             );
           },
         );
+        return !kIsWeb && Platform.isLinux
+            ? HandyWindow(child: content)
+            : content;
       },
     );
   }
